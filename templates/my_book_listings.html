@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}My Book Listings - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>📚 My Book Listings</h2>
+            <a href="{{ url_for('add_book') }}" class="btn btn-primary">Add New Listing</a>
+        </div>
+        
+        {% if books %}
+            <div class="row">
+                {% for book in books %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        {% if book.image_path %}
+                            <img src="{{ url_for('static', filename=book.image_path) }}" class="card-img-top" alt="{{ book.title }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ book.title }}</h5>
+                            <p class="card-text"><strong>Author:</strong> {{ book.author }}</p>
+                            {% if book.release_year %}
+                                <p class="card-text"><strong>Year:</strong> {{ book.release_year }}</p>
+                            {% endif %}
+                            
+                            <!-- Listing Type Badge -->
+                            {% if book.listing_type == 'sell' %}
+                                <span class="badge bg-success mb-2">💰 For Sale - ₹{{ "%.2f"|format(book.price) }}</span>
+                            {% else %}
+                                <span class="badge bg-warning mb-2">🔄 For Exchange</span>
+                            {% endif %}
+                            
+                            <!-- Availability Status -->
+                            {% if book.is_available %}
+                                <span class="badge bg-primary mb-2">Available</span>
+                            {% else %}
+                                <span class="badge bg-secondary mb-2">Not Available</span>
+                            {% endif %}
+                            
+                            {% if book.description %}
+                                <p class="card-text">{{ book.description[:100] }}{% if book.description|length > 100 %}...{% endif %}</p>
+                            {% endif %}
+                            
+                            {% if book.listing_type == 'exchange' and book.exchange_details %}
+                                <p class="card-text"><small class="text-muted"><strong>Exchange for:</strong> {{ book.exchange_details[:80] }}{% if book.exchange_details|length > 80 %}...{% endif %}</small></p>
+                            {% endif %}
+                            
+                            <p class="card-text"><small class="text-muted">Listed on {{ book.created_at.strftime('%B %d, %Y') }}</small></p>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="{{ url_for('book_details', book_id=book.id) }}" class="btn btn-sm btn-outline-primary">View Details</a>
+                                <a href="{{ url_for('delete_book', book_id=book.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this book listing?')">Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="text-muted">📚 No Book Listings Yet</h4>
+                        <p class="text-muted">Start by adding your first book listing!</p>
+                        <a href="{{ url_for('add_book') }}" class="btn btn-primary">Add Your First Book</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="mt-4 text-center">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+            <a href="{{ url_for('books') }}" class="btn btn-outline-primary ms-2">Browse All Books</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

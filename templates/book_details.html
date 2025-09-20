@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} - Book Details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        {% if book.image_path %}
+                            <img src="{{ url_for('static', filename=book.image_path) }}" class="img-fluid rounded" alt="{{ book.title }}" style="max-height: 400px; width: 100%; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-book fa-3x mb-3"></i>
+                                    <p>No image available</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <h2 class="card-title">{{ book.title }}</h2>
+                        <p class="card-text"><strong>Author:</strong> {{ book.author }}</p>
+                        {% if book.release_year %}
+                            <p class="card-text"><strong>Release Year:</strong> {{ book.release_year }}</p>
+                        {% endif %}
+                        
+                        <!-- Listing Type and Price/Exchange Info -->
+                        <div class="mb-3">
+                            {% if book.listing_type == 'sell' %}
+                                <span class="badge bg-success fs-6">💰 For Sale</span>
+                                <h4 class="text-success mt-2">₹{{ "%.2f"|format(book.price) }}</h4>
+                            {% else %}
+                                <span class="badge bg-warning fs-6">🔄 For Exchange</span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if book.description %}
+                            <div class="mb-3">
+                                <h5>Description</h5>
+                                <p class="card-text">{{ book.description }}</p>
+                            </div>
+                        {% endif %}
+                        
+                        {% if book.listing_type == 'exchange' and book.exchange_details %}
+                            <div class="mb-3">
+                                <h5>Exchange Details</h5>
+                                <p class="card-text">{{ book.exchange_details }}</p>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <h5>Owner Information</h5>
+                            <p class="card-text"><strong>Listed by:</strong> {{ book.owner.name }}</p>
+                            <p class="card-text"><strong>Listed on:</strong> {{ book.created_at.strftime('%B %d, %Y') }}</p>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2 d-md-flex">
+                            {% if session.user_id and book.owner_id != session.user_id %}
+                                {% if book.listing_type == 'sell' %}
+                                    <button class="btn btn-success" onclick="contactSeller()">
+                                        💰 Contact to Buy
+                                    </button>
+                                {% else %}
+                                    <button class="btn btn-warning" onclick="contactForExchange()">
+                                        🔄 Contact for Exchange
+                                    </button>
+                                {% endif %}
+                            {% elif session.user_id and book.owner_id == session.user_id %}
+                                <span class="badge bg-info">This is your listing</span>
+                            {% else %}
+                                <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Contact Owner</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4 d-flex justify-content-between">
+            <a href="{{ url_for('books') }}" class="btn btn-outline-secondary">← Back to Books</a>
+            {% if session.user_id and book.owner_id == session.user_id %}
+                <a href="{{ url_for('delete_book', book_id=book.id) }}" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to delete this book listing?')">Delete Listing</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function contactSeller() {
+    alert('Contact functionality will be implemented soon! For now, you can reach out to the book owner through the platform.');
+}
+
+function contactForExchange() {
+    alert('Contact functionality will be implemented soon! For now, you can reach out to the book owner through the platform.');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Books - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>📚 Browse Books</h2>
+            {% if session.user_id %}
+                <a href="{{ url_for('add_book') }}" class="btn btn-primary">Add Book Listing</a>
+            {% endif %}
+        </div>
+        
+        <!-- Search and Filter Section -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" name="search" placeholder="Search by title or author..." value="{{ search_query or '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" name="type">
+                            <option value="all" {% if current_filter == 'all' %}selected{% endif %}>All Books</option>
+                            <option value="sell" {% if current_filter == 'sell' %}selected{% endif %}>💰 For Sale</option>
+                            <option value="exchange" {% if current_filter == 'exchange' %}selected{% endif %}>🔄 For Exchange</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-outline-primary w-100">Search</button>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('books') }}" class="btn btn-outline-secondary w-100">Clear Filters</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if books %}
+            <div class="row">
+                {% for book in books %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        {% if book.image_path %}
+                            <img src="{{ url_for('static', filename=book.image_path) }}" class="card-img-top" alt="{{ book.title }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ book.title }}</h5>
+                            <p class="card-text"><strong>Author:</strong> {{ book.author }}</p>
+                            {% if book.release_year %}
+                                <p class="card-text"><strong>Year:</strong> {{ book.release_year }}</p>
+                            {% endif %}
+                            
+                            <!-- Listing Type Badge -->
+                            {% if book.listing_type == 'sell' %}
+                                <span class="badge bg-success mb-2">💰 For Sale - ₹{{ "%.2f"|format(book.price) }}</span>
+                            {% else %}
+                                <span class="badge bg-warning mb-2">🔄 For Exchange</span>
+                            {% endif %}
+                            
+                            {% if book.description %}
+                                <p class="card-text">{{ book.description[:100] }}{% if book.description|length > 100 %}...{% endif %}</p>
+                            {% endif %}
+                            
+                            {% if book.listing_type == 'exchange' and book.exchange_details %}
+                                <p class="card-text"><small class="text-muted"><strong>Exchange for:</strong> {{ book.exchange_details[:80] }}{% if book.exchange_details|length > 80 %}...{% endif %}</small></p>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <strong>Owner:</strong> {{ book.owner.name }}
+                                </small>
+                                <a href="{{ url_for('book_details', book_id=book.id) }}" class="btn btn-sm btn-outline-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="text-muted">📚 No Books Found</h4>
+                        <p class="text-muted">
+                            {% if current_filter != 'all' or search_query %}
+                                No books match your current filters. Try adjusting your search criteria.
+                            {% else %}
+                                Be the first to share a book!
+                            {% endif %}
+                        </p>
+                        {% if session.user_id %}
+                            <a href="{{ url_for('add_book') }}" class="btn btn-primary">Add Your First Book</a>
+                        {% else %}
+                            <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Add Books</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="mt-4 text-center">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

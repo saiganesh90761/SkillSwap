@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Join Sessions - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>📅 Available Sessions</h2>
+            <a href="{{ url_for('create_session') }}" class="btn btn-success">Create Session</a>
+        </div>
+        
+        {% if sessions %}
+            <div class="row">
+                {% for session_obj in sessions %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card border-success">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ session_obj.title }}</h5>
+                            <p class="card-text">
+                                <strong>Skill:</strong> {{ session_obj.skill_name }}<br>
+                                <strong>Host:</strong> {{ session_obj.host.name }}
+                            </p>
+                            
+                            <!-- Session Details -->
+                            <div class="mb-2">
+                                <small class="text-primary">
+                                    📅 {{ session_obj.session_date.strftime('%b %d, %Y') }} at {{ session_obj.session_time.strftime('%I:%M %p') }}
+                                </small>
+                            </div>
+                            
+                            <!-- Session Type -->
+                            <div class="mb-2">
+                                <small class="text-info">
+                                    {% if session_obj.session_type == 'online' %}
+                                        🌐 Online Session
+                                    {% else %}
+                                        🏢 Offline Session
+                                    {% endif %}
+                                </small>
+                            </div>
+                            
+                            <!-- Participant Count -->
+                            {% if session_obj.max_participants %}
+                                <div class="mb-2">
+                                    <small class="text-warning">
+                                        👥 {{ session_obj.current_participants }}/{{ session_obj.max_participants }} participants
+                                    </small>
+                                </div>
+                            {% endif %}
+                            
+                            {% if session_obj.description %}
+                                <p class="card-text small">{{ session_obj.description[:100] }}{% if session_obj.description|length > 100 %}...{% endif %}</p>
+                            {% endif %}
+                            
+                            <!-- Action Buttons -->
+                            <div class="btn-group w-100" role="group">
+                                {% if session.user_id %}
+                                    <!-- Check if user is registered for this session -->
+                                    {% set is_registered = false %}
+                                    {% for reg in session_obj.registrations %}
+                                        {% if reg.user_id == session.user_id %}
+                                            {% set is_registered = true %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if session_obj.host_id == session.user_id %}
+                                        <small class="text-muted">Your session</small>
+                                    {% elif is_registered %}
+                                        <a href="{{ url_for('unregister_session', session_id=session_obj.id) }}" class="btn btn-sm btn-outline-danger">Unregister</a>
+                                    {% else %}
+                                        {% if session_obj.max_participants and session_obj.current_participants >= session_obj.max_participants %}
+                                            <span class="badge bg-warning">Full</span>
+                                        {% else %}
+                                            <a href="{{ url_for('register_session', session_id=session_obj.id) }}" class="btn btn-sm btn-primary">Register</a>
+                                        {% endif %}
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{{ url_for('login') }}" class="btn btn-sm btn-outline-primary">Login to Register</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="text-muted">No sessions available</h4>
+                        <p class="text-muted">Be the first to create a session!</p>
+                        <a href="{{ url_for('create_session') }}" class="btn btn-success">Create First Session</a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="mt-4 text-center">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Welcome to your Dashboard, {{ user_name }}!</h3>
+            </div>
+            <div class="card-body">
+                <!-- My Books Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">📚 My Books ({{ user_books|length }})</h5>
+                                <a href="{{ url_for('add_book') }}" class="btn btn-sm btn-primary">Add Book</a>
+                            </div>
+                            <div class="card-body">
+                                {% if user_books %}
+                                    <div class="row">
+                                        {% for book in user_books %}
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card border-primary">
+                                                <div class="card-body">
+                                                    <h6 class="card-title">{{ book.title }}</h6>
+                                                    {% if book.description %}
+                                                        <p class="card-text small">{{ book.description[:100] }}{% if book.description|length > 100 %}...{% endif %}</p>
+                                                    {% else %}
+                                                        <p class="card-text small text-muted">No description</p>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <p class="text-muted mb-0">You haven't added any books yet.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Browse Section -->
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">📅 Join Sessions</h5>
+                                <p class="card-text">Join upcoming skill sessions and register for them.</p>
+                                <a href="{{ url_for('join_sessions') }}" class="btn btn-outline-warning">Browse Sessions</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">📚 Browse Books</h5>
+                                <p class="card-text">Discover books shared by other members.</p>
+                                <a href="{{ url_for('books') }}" class="btn btn-outline-primary">View All Books</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <h5>🎉 Welcome to your Dashboard!</h5>
+                    <p class="text-muted">You are now logged in to Skill Swap. Start creating sessions and sharing books!</p>
+                    <div class="btn-group" role="group">
+                        <a href="{{ url_for('create_session') }}" class="btn btn-success">Create Session</a>
+                        <a href="{{ url_for('add_book') }}" class="btn btn-info">Add Book</a>
+                        <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Add Book Listing - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">📚 Add Book Listing</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Book Title *</label>
+                                <input type="text" class="form-control" id="title" name="title" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="author" class="form-label">Author *</label>
+                                <input type="text" class="form-control" id="author" name="author" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="release_year" class="form-label">Release Year</label>
+                                <input type="number" class="form-control" id="release_year" name="release_year" min="1900" max="2024">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="book_image" class="form-label">Book Cover Image</label>
+                                <input type="file" class="form-control" id="book_image" name="book_image" accept="image/*">
+                                <div class="form-text">Upload a cover image (PNG, JPG, JPEG, GIF, WebP - Max 16MB)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Describe the book, its condition, genre, or any other relevant details..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="listing_type" class="form-label">Listing Type *</label>
+                        <select class="form-select" id="listing_type" name="listing_type" required onchange="toggleListingFields()">
+                            <option value="">Choose listing type...</option>
+                            <option value="sell">💰 Sell Book</option>
+                            <option value="exchange">🔄 Exchange Book</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Sell Book Fields -->
+                    <div id="sell-fields" style="display: none;">
+                        <div class="mb-3">
+                            <label for="price" class="form-label">Price (₹) *</label>
+                            <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" placeholder="Enter price in rupees">
+                            <div class="form-text">Enter the price you want to sell the book for.</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Exchange Book Fields -->
+                    <div id="exchange-fields" style="display: none;">
+                        <div class="mb-3">
+                            <label for="exchange_details" class="form-label">Exchange Details *</label>
+                            <textarea class="form-control" id="exchange_details" name="exchange_details" rows="3" placeholder="Describe what books you're looking for in exchange..."></textarea>
+                            <div class="form-text">Describe what books you're willing to exchange this book for.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('my_book_listings') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Add Book Listing</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="mt-3 text-center">
+            <a href="{{ url_for('books') }}" class="btn btn-outline-primary">Browse All Books</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleListingFields() {
+    const listingType = document.getElementById('listing_type').value;
+    const sellFields = document.getElementById('sell-fields');
+    const exchangeFields = document.getElementById('exchange-fields');
+    const priceField = document.getElementById('price');
+    const exchangeDetailsField = document.getElementById('exchange_details');
+    
+    // Hide all fields first
+    sellFields.style.display = 'none';
+    exchangeFields.style.display = 'none';
+    
+    // Clear required fields
+    priceField.required = false;
+    exchangeDetailsField.required = false;
+    
+    if (listingType === 'sell') {
+        sellFields.style.display = 'block';
+        priceField.required = true;
+    } else if (listingType === 'exchange') {
+        exchangeFields.style.display = 'block';
+        exchangeDetailsField.required = true;
+    }
+}
+</script>
+{% endblock %}

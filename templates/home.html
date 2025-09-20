@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">Welcome to Skill Swap</h1>
+        <p class="lead mb-4">Exchange your skills and books with others in your community!</p>
+        
+        <div class="row mt-5">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Share Your Skills</h5>
+                        <p class="card-text">Teach others what you know and learn new skills in return.</p>
+                        <a href="{{ url_for('signup') }}" class="btn btn-primary">Create Account</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Exchange Books</h5>
+                        <p class="card-text">Trade books with other members and discover new reads.</p>
+                        <a href="{{ url_for('signup') }}" class="btn btn-primary">Join Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Login Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Already have an account?</h5>
+                        <p class="card-text">Sign in to access your dashboard and start sharing!</p>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-primary">Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-5">
+            <h3>Hello Skill Swap!</h3>
+            <p class="text-muted">Your platform for skill and book exchange is ready to go!</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
