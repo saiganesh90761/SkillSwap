@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Request Book - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-hand-paper me-2"></i>Request Book
+                </h3>
+            </div>
+            <div class="card-body">
+                <!-- Book Information -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        {% if book.image_path %}
+                            <img src="{{ url_for('static', filename=book.image_path) }}" 
+                                 class="img-fluid rounded" 
+                                 alt="{{ book.title }}">
+                        {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                 style="height: 200px;">
+                                <i class="fas fa-book fa-3x text-muted"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <h4>{{ book.title }}</h4>
+                        <p class="text-muted">by {{ book.author }}</p>
+                        {% if book.release_year %}
+                            <p><strong>Year:</strong> {{ book.release_year }}</p>
+                        {% endif %}
+                        <p><strong>Owner:</strong> {{ book.owner.name }}</p>
+                        <p><strong>Type:</strong> 
+                            <span class="badge {% if book.listing_type == 'sell' %}bg-success{% else %}bg-warning{% endif %}">
+                                {% if book.listing_type == 'sell' %}
+                                    For Sale
+                                    {% if book.price %}
+                                        - ${{ "%.2f"|format(book.price) }}
+                                    {% endif %}
+                                {% else %}
+                                    For Exchange
+                                {% endif %}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Request Form -->
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="request_type" class="form-label">Request Type</label>
+                        <select class="form-select" id="request_type" name="request_type">
+                            <option value="">Select request type...</option>
+                            {% if book.listing_type == 'sell' %}
+                                <option value="buy">Buy this book</option>
+                            {% endif %}
+                            <option value="exchange">Exchange for another book</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Price Input (for buy requests) -->
+                    <div class="mb-3" id="price_section" style="display: none;">
+                        <label for="price_offered" class="form-label">Your Offer Price <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" 
+                                   class="form-control" 
+                                   id="price_offered" 
+                                   name="price_offered" 
+                                   step="0.01" 
+                                   min="0.01"
+                                   placeholder="Enter your offer">
+                        </div>
+                        <div class="form-text">
+                            {% if book.price %}
+                                Original price: ${{ "%.2f"|format(book.price) }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Exchange Book Selection (for exchange requests) -->
+                    <div class="mb-3" id="exchange_section" style="display: none;">
+                        <label for="exchange_book_id" class="form-label">Select Book to Exchange <span class="text-danger">*</span></label>
+                        <select class="form-select" id="exchange_book_id" name="exchange_book_id">
+                            <option value="">Choose a book to exchange...</option>
+                            {% for user_book in user_books %}
+                                <option value="{{ user_book.id }}">
+                                    {{ user_book.title }} by {{ user_book.author }}
+                                    {% if user_book.release_year %}
+                                        ({{ user_book.release_year }})
+                                    {% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if not user_books %}
+                            <div class="alert alert-info mt-2">
+                                <i class="fas fa-info-circle me-2"></i>
+                                You don't have any books listed for exchange. 
+                                <a href="{{ url_for('add_book') }}" class="alert-link">Add a book</a> to exchange.
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Message -->
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message to Owner (Optional)</label>
+                        <textarea class="form-control" 
+                                  id="message" 
+                                  name="message" 
+                                  rows="4" 
+                                  placeholder="Tell the owner why you want this book or any additional details..."></textarea>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i>Submit Request
+                        </button>
+                        <a href="{{ url_for('book_details', book_id=book.id) }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Book
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('request_type').addEventListener('change', function() {
+    const requestType = this.value;
+    const priceSection = document.getElementById('price_section');
+    const exchangeSection = document.getElementById('exchange_section');
+    
+    // Hide both sections first
+    priceSection.style.display = 'none';
+    exchangeSection.style.display = 'none';
+    
+    // Show relevant section based on selection
+    if (requestType === 'buy') {
+        priceSection.style.display = 'block';
+    } else if (requestType === 'exchange') {
+        exchangeSection.style.display = 'block';
+    }
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const requestType = document.getElementById('request_type').value;
+    const priceOffered = document.getElementById('price_offered').value;
+    const exchangeBookId = document.getElementById('exchange_book_id').value;
+    
+    console.log('Form submission attempt:', { requestType, priceOffered, exchangeBookId });
+    
+    // Check if request type is selected
+    if (!requestType) {
+        e.preventDefault();
+        alert('Please select a request type.');
+        document.getElementById('request_type').focus();
+        return false;
+    }
+    
+    if (requestType === 'buy') {
+        const priceSection = document.getElementById('price_section');
+        if (priceSection.style.display !== 'none' && (!priceOffered || priceOffered.trim() === '')) {
+            e.preventDefault();
+            alert('Please enter your offer price.');
+            document.getElementById('price_offered').focus();
+            return false;
+        }
+    }
+    
+    if (requestType === 'exchange') {
+        const exchangeSection = document.getElementById('exchange_section');
+        if (exchangeSection.style.display !== 'none' && (!exchangeBookId || exchangeBookId.trim() === '')) {
+            e.preventDefault();
+            alert('Please select a book to exchange.');
+            document.getElementById('exchange_book_id').focus();
+            return false;
+        }
+    }
+    
+    console.log('Form validation passed, submitting...');
+    return true;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}My Reviews - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-star me-2"></i>My Reviews
+                </h2>
+                <div>
+                    <span class="badge bg-primary me-2">{{ book_reviews|length }} Book Reviews</span>
+                    <span class="badge bg-info">{{ session_reviews|length }} Session Reviews</span>
+                </div>
+            </div>
+
+            <!-- Book Reviews Section -->
+            {% if book_reviews %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-book me-2"></i>Book Reviews
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for review in book_reviews %}
+                    <div class="review-item border-bottom pb-3 mb-3">
+                        <div class="row">
+                            <div class="col-md-2">
+                                {% if review.book.image_path %}
+                                    <img src="{{ url_for('static', filename=review.book.image_path) }}" 
+                                         class="img-fluid rounded" 
+                                         alt="{{ review.book.title }}">
+                                {% else %}
+                                    <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                         style="height: 100px;">
+                                        <i class="fas fa-book fa-2x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <h6 class="mb-1">
+                                    <a href="{{ url_for('book_details', book_id=review.book.id) }}" 
+                                       class="text-decoration-none">
+                                        {{ review.book.title }}
+                                    </a>
+                                </h6>
+                                <p class="text-muted mb-2">by {{ review.book.author }}</p>
+                                
+                                <!-- Rating Stars -->
+                                <div class="rating-display mb-2">
+                                    {% for i in range(1, 6) %}
+                                        <i class="fas fa-star {% if i <= review.rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                    {% endfor %}
+                                    <span class="ms-2 fw-bold">{{ review.rating }}/5</span>
+                                </div>
+                                
+                                {% if review.review_text %}
+                                    <p class="text-muted">{{ review.review_text }}</p>
+                                {% endif %}
+                                
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {% if review.updated_at != review.created_at %}
+                                        Updated {{ review.updated_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                    {% else %}
+                                        {{ review.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <div class="col-md-2 text-end">
+                                <div class="btn-group-vertical">
+                                    <a href="{{ url_for('book_review', book_id=review.book.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit me-1"></i>Edit
+                                    </a>
+                                    <form method="POST" action="{{ url_for('delete_review', review_id=review.id) }}" 
+                                          class="d-inline" 
+                                          onsubmit="return confirm('Are you sure you want to delete this review?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Session Reviews Section -->
+            {% if session_reviews %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar me-2"></i>Session Reviews
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for review in session_reviews %}
+                    <div class="review-item border-bottom pb-3 mb-3">
+                        <div class="row">
+                            <div class="col-md-10">
+                                <h6 class="mb-1">
+                                    <a href="{{ url_for('session_details', session_id=review.session.id) }}" 
+                                       class="text-decoration-none">
+                                        {{ review.session.title }}
+                                    </a>
+                                </h6>
+                                <p class="text-muted mb-2">
+                                    <i class="fas fa-user me-1"></i>Host: {{ review.session.host.name }} | 
+                                    <i class="fas fa-tag me-1"></i>{{ review.session.skill_name }} | 
+                                    <i class="fas fa-calendar me-1"></i>{{ review.session.session_date.strftime('%B %d, %Y') }}
+                                </p>
+                                
+                                <!-- Rating Stars -->
+                                <div class="rating-display mb-2">
+                                    {% for i in range(1, 6) %}
+                                        <i class="fas fa-star {% if i <= review.rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                    {% endfor %}
+                                    <span class="ms-2 fw-bold">{{ review.rating }}/5</span>
+                                </div>
+                                
+                                {% if review.review_text %}
+                                    <p class="text-muted">{{ review.review_text }}</p>
+                                {% endif %}
+                                
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {% if review.updated_at != review.created_at %}
+                                        Updated {{ review.updated_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                    {% else %}
+                                        {{ review.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <div class="col-md-2 text-end">
+                                <div class="btn-group-vertical">
+                                    <a href="{{ url_for('session_review', session_id=review.session.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit me-1"></i>Edit
+                                    </a>
+                                    <form method="POST" action="{{ url_for('delete_review', review_id=review.id) }}" 
+                                          class="d-inline" 
+                                          onsubmit="return confirm('Are you sure you want to delete this review?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Empty State -->
+            {% if not book_reviews and not session_reviews %}
+            <div class="text-center py-5">
+                <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No Reviews Yet</h4>
+                <p class="text-muted">You haven't written any reviews yet. Start by reviewing books you've obtained or sessions you've attended!</p>
+                <div class="mt-3">
+                    <a href="{{ url_for('books') }}" class="btn btn-primary me-2">
+                        <i class="fas fa-book me-1"></i>Browse Books
+                    </a>
+                    <a href="{{ url_for('join_sessions') }}" class="btn btn-info">
+                        <i class="fas fa-calendar me-1"></i>Browse Sessions
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.review-item:last-child {
+    border-bottom: none !important;
+}
+
+.rating-display .fa-star {
+    font-size: 1.1rem;
+}
+
+.btn-group-vertical .btn {
+    margin-bottom: 0.25rem;
+}
+
+.btn-group-vertical .btn:last-child {
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}
+
+
+
+
+
+

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-user-edit me-2"></i>Edit Profile
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <!-- Profile Picture Section -->
+                        <div class="row mb-4">
+                            <div class="col-md-4 text-center">
+                                <div class="mb-3">
+                                    {% if user.profile_picture %}
+                                        <img src="{{ url_for('static', filename=user.profile_picture) }}" 
+                                             class="rounded-circle mb-3" alt="Current Profile Picture" 
+                                             style="width: 120px; height: 120px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mb-3 mx-auto" 
+                                             style="width: 120px; height: 120px;">
+                                            <i class="fas fa-user fa-3x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="profile_picture" class="form-label">Profile Picture</label>
+                                    <input type="file" class="form-control" id="profile_picture" name="profile_picture" accept="image/*">
+                                    <div class="form-text">Upload a profile picture (PNG, JPG, JPEG, GIF, WebP - Max 16MB)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <h5>Profile Information</h5>
+                                <p class="text-muted">Update your personal information and social media links.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Basic Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Full Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ user.name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" value="{{ user.email }}" disabled>
+                                <div class="form-text">Email cannot be changed</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="education_level" class="form-label">Education Level</label>
+                                <select class="form-select" id="education_level" name="education_level">
+                                    <option value="">Select Education Level</option>
+                                    <option value="High School" {% if user.education_level == 'High School' %}selected{% endif %}>High School</option>
+                                    <option value="Associate Degree" {% if user.education_level == 'Associate Degree' %}selected{% endif %}>Associate Degree</option>
+                                    <option value="Bachelor's Degree" {% if user.education_level == 'Bachelor\'s Degree' %}selected{% endif %}>Bachelor's Degree</option>
+                                    <option value="Master's Degree" {% if user.education_level == 'Master\'s Degree' %}selected{% endif %}>Master's Degree</option>
+                                    <option value="Doctorate" {% if user.education_level == 'Doctorate' %}selected{% endif %}>Doctorate</option>
+                                    <option value="Professional Certification" {% if user.education_level == 'Professional Certification' %}selected{% endif %}>Professional Certification</option>
+                                    <option value="Other" {% if user.education_level == 'Other' %}selected{% endif %}>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="location" class="form-label">Location</label>
+                                <input type="text" class="form-control" id="location" name="location" value="{{ user.location or '' }}" placeholder="City, Country">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" value="{{ user.phone or '' }}" placeholder="+1 (555) 123-4567">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="user_skills" class="form-label">Skills</label>
+                                <input type="text" class="form-control" id="user_skills" name="user_skills" value="{{ user.user_skills or '' }}" placeholder="Python, JavaScript, Design, Marketing (comma-separated)">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="bio" class="form-label">Bio</label>
+                            <textarea class="form-control" id="bio" name="bio" rows="4" placeholder="Tell us about yourself...">{{ user.bio or '' }}</textarea>
+                        </div>
+                        
+                        <!-- Social Media Links -->
+                        <h5 class="mb-3">Social Media Links</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="linkedin_url" class="form-label">
+                                    <i class="fab fa-linkedin me-1"></i>LinkedIn
+                                </label>
+                                <input type="url" class="form-control" id="linkedin_url" name="linkedin_url" value="{{ user.linkedin_url or '' }}" placeholder="https://linkedin.com/in/yourprofile">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="twitter_url" class="form-label">
+                                    <i class="fab fa-twitter me-1"></i>Twitter
+                                </label>
+                                <input type="url" class="form-control" id="twitter_url" name="twitter_url" value="{{ user.twitter_url or '' }}" placeholder="https://twitter.com/yourprofile">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="github_url" class="form-label">
+                                    <i class="fab fa-github me-1"></i>GitHub
+                                </label>
+                                <input type="url" class="form-control" id="github_url" name="github_url" value="{{ user.github_url or '' }}" placeholder="https://github.com/yourprofile">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="website_url" class="form-label">
+                                    <i class="fas fa-globe me-1"></i>Website
+                                </label>
+                                <input type="url" class="form-control" id="website_url" name="website_url" value="{{ user.website_url or '' }}" placeholder="https://yourwebsite.com">
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Preview profile picture before upload
+document.getElementById('profile_picture').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.querySelector('img[alt="Current Profile Picture"]') || 
+                      document.querySelector('div[style*="width: 120px"]');
+            if (img.tagName === 'IMG') {
+                img.src = e.target.result;
+            } else {
+                // Replace the div with an img
+                const newImg = document.createElement('img');
+                newImg.src = e.target.result;
+                newImg.className = 'rounded-circle mb-3';
+                newImg.alt = 'Current Profile Picture';
+                newImg.style = 'width: 120px; height: 120px; object-fit: cover;';
+                img.parentNode.replaceChild(newImg, img);
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}
+

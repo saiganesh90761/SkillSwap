@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}My Chats - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-comments me-2"></i>My Chats
+            </h2>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+            </a>
+        </div>
+        
+        {% if chat_rooms %}
+            <div class="row">
+                {% for room in chat_rooms %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="me-3">
+                                    {% if room.room_type == 'book' %}
+                                        <i class="fas fa-book fa-2x text-primary"></i>
+                                    {% else %}
+                                        <i class="fas fa-calendar fa-2x text-info"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="card-title mb-1">
+                                        {% if room.room_type == 'book' %}
+                                            Book Discussion
+                                        {% else %}
+                                            Session Discussion
+                                        {% endif %}
+                                    </h6>
+                                    <small class="text-muted">
+                                        {% if room.room_type == 'book' %}
+                                            Book ID: {{ room.related_id }}
+                                        {% else %}
+                                            Session ID: {{ room.related_id }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            {% if room.messages %}
+                                <p class="card-text small text-muted mb-2">
+                                    {{ room.messages[0].message[:50] }}{% if room.messages[0].message|length > 50 %}...{% endif %}
+                                </p>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {{ room.last_message_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                </small>
+                            {% else %}
+                                <p class="card-text small text-muted mb-2">No messages yet</p>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{{ url_for('chat_room', room_id=room.id) }}" class="btn btn-primary btn-sm w-100">
+                                <i class="fas fa-comment me-1"></i>Open Chat
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Chats Yet</h4>
+                        <p class="text-muted">Start a conversation by contacting a book seller or session organizer!</p>
+                        <div class="mt-3">
+                            <a href="{{ url_for('books') }}" class="btn btn-primary me-2">
+                                <i class="fas fa-book me-1"></i>Browse Books
+                            </a>
+                            <a href="{{ url_for('join_sessions') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-calendar me-1"></i>Join Sessions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

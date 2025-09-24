@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Chat - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center">
+                <a href="{{ url_for('chat_list') }}" class="btn btn-outline-secondary me-3">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h4 class="mb-0">
+                        {% if room.room_type == 'book' %}
+                            <i class="fas fa-book me-2"></i>Book Discussion
+                        {% else %}
+                            <i class="fas fa-calendar me-2"></i>Session Discussion
+                        {% endif %}
+                    </h4>
+                    {% if other_user %}
+                        <small class="text-muted">Chatting with {{ other_user.name }}</small>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="d-flex align-items-center">
+                <span class="badge bg-success me-2" id="connection-status">
+                    <i class="fas fa-circle me-1"></i>Connected
+                </span>
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" onclick="clearChat()">
+                            <i class="fas fa-trash me-2"></i>Clear Chat
+                        </a></li>
+                        <li><a class="dropdown-item" href="#" onclick="reportUser()">
+                            <i class="fas fa-flag me-2"></i>Report User
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chat Container -->
+        <div class="card" style="height: 600px;">
+            <div class="card-body p-0 d-flex flex-column">
+                <!-- Messages Area -->
+                <div class="flex-grow-1 p-3 overflow-auto" id="messages-container" style="max-height: 450px;">
+                    {% if messages %}
+                        {% for message in messages|reverse %}
+                        <div class="message mb-3 {% if message.sender_id == session.user_id %}text-end{% endif %}" data-message-id="{{ message.id }}">
+                            <div class="d-flex {% if message.sender_id == session.user_id %}justify-content-end{% else %}justify-content-start{% endif %}">
+                                <div class="message-bubble {% if message.sender_id == session.user_id %}bg-primary text-white{% else %}bg-light{% endif %} p-3 rounded" style="max-width: 70%;">
+                                    <div class="message-content">
+                                        {{ message.message }}
+                                    </div>
+                                    <div class="message-meta small mt-2 {% if message.sender_id == session.user_id %}text-white-50{% else %}text-muted{% endif %}">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ message.created_at.strftime('%I:%M %p') }}
+                                        {% if message.sender_id != session.user_id %}
+                                            <span class="ms-2">by {{ message.sender.name }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-comments fa-3x mb-3"></i>
+                            <p>No messages yet. Start the conversation!</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="px-3 py-2" style="display: none;">
+                    <small class="text-muted">
+                        <i class="fas fa-circle fa-xs me-1"></i>
+                        <span id="typing-user"></span> is typing...
+                    </small>
+                </div>
+                
+                <!-- Message Input -->
+                <div class="border-top p-3">
+                    <form id="message-form" class="d-flex">
+                        <input type="hidden" id="room-id" value="{{ room.id }}">
+                        <input type="text" 
+                               id="message-input" 
+                               class="form-control me-2" 
+                               placeholder="Type your message..." 
+                               autocomplete="off"
+                               maxlength="1000">
+                        <button type="submit" class="btn btn-primary" id="send-button">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Socket.IO CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+
+<script>
+// Initialize Socket.IO
+const socket = io();
+const roomId = document.getElementById('room-id').value;
+const messagesContainer = document.getElementById('messages-container');
+const messageForm = document.getElementById('message-form');
+const messageInput = document.getElementById('message-input');
+const typingIndicator = document.getElementById('typing-indicator');
+const typingUser = document.getElementById('typing-user');
+const connectionStatus = document.getElementById('connection-status');
+
+let typingTimer;
+let isTyping = false;
+
+// Join room when page loads
+socket.emit('join_room', { room_id: parseInt(roomId) });
+
+// Connection status
+socket.on('connect', function() {
+    connectionStatus.innerHTML = '<i class="fas fa-circle me-1"></i>Connected';
+    connectionStatus.className = 'badge bg-success me-2';
+});
+
+socket.on('disconnect', function() {
+    connectionStatus.innerHTML = '<i class="fas fa-circle me-1"></i>Disconnected';
+    connectionStatus.className = 'badge bg-danger me-2';
+});
+
+// Handle new messages
+socket.on('new_message', function(data) {
+    addMessage(data);
+    scrollToBottom();
+});
+
+// Handle typing indicators
+socket.on('typing', function(data) {
+    if (data.is_typing) {
+        typingUser.textContent = data.user_name;
+        typingIndicator.style.display = 'block';
+    } else {
+        typingIndicator.style.display = 'none';
+    }
+});
+
+// Handle errors
+socket.on('error', function(data) {
+    alert('Error: ' + data.msg);
+});
+
+// Handle status messages
+socket.on('status', function(data) {
+    console.log('Status:', data.msg);
+});
+
+// Send message
+messageForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const message = messageInput.value.trim();
+    if (message) {
+        socket.emit('send_message', {
+            room_id: parseInt(roomId),
+            message: message
+        });
+        messageInput.value = '';
+        
+        // Stop typing indicator
+        if (isTyping) {
+            socket.emit('typing', {
+                room_id: parseInt(roomId),
+                is_typing: false
+            });
+            isTyping = false;
+        }
+    }
+});
+
+// Handle typing indicator
+messageInput.addEventListener('input', function() {
+    if (!isTyping) {
+        isTyping = true;
+        socket.emit('typing', {
+            room_id: parseInt(roomId),
+            is_typing: true
+        });
+    }
+    
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(function() {
+        if (isTyping) {
+            socket.emit('typing', {
+                room_id: parseInt(roomId),
+                is_typing: false
+            });
+            isTyping = false;
+        }
+    }, 1000);
+});
+
+// Add message to chat
+function addMessage(data) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message mb-3 ${data.is_own ? 'text-end' : ''}`;
+    messageDiv.setAttribute('data-message-id', data.id);
+    
+    const isOwn = data.is_own;
+    const bubbleClass = isOwn ? 'bg-primary text-white' : 'bg-light';
+    const metaClass = isOwn ? 'text-white-50' : 'text-muted';
+    
+    const time = new Date(data.created_at).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    messageDiv.innerHTML = `
+        <div class="d-flex ${isOwn ? 'justify-content-end' : 'justify-content-start'}">
+            <div class="message-bubble ${bubbleClass} p-3 rounded" style="max-width: 70%;">
+                <div class="message-content">
+                    ${escapeHtml(data.message)}
+                </div>
+                <div class="message-meta small mt-2 ${metaClass}">
+                    <i class="fas fa-clock me-1"></i>
+                    ${time}
+                    ${!isOwn ? `<span class="ms-2">by ${escapeHtml(data.sender_name)}</span>` : ''}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    messagesContainer.appendChild(messageDiv);
+    scrollToBottom();
+}
+
+// Scroll to bottom of messages
+function scrollToBottom() {
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Clear chat function
+function clearChat() {
+    if (confirm('Are you sure you want to clear this chat? This action cannot be undone.')) {
+        // In a real application, you would implement chat clearing
+        alert('Chat clearing functionality will be implemented soon.');
+    }
+}
+
+// Report user function
+function reportUser() {
+    if (confirm('Are you sure you want to report this user?')) {
+        // In a real application, you would implement user reporting
+        alert('User reporting functionality will be implemented soon.');
+    }
+}
+
+// Scroll to bottom on page load
+document.addEventListener('DOMContentLoaded', function() {
+    scrollToBottom();
+});
+
+// Leave room when page unloads
+window.addEventListener('beforeunload', function() {
+    socket.emit('leave_room', { room_id: parseInt(roomId) });
+});
+</script>
+
+<style>
+.message-bubble {
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+#messages-container {
+    scrollbar-width: thin;
+    scrollbar-color: #ccc #f1f1f1;
+}
+
+#messages-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+#messages-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+#messages-container::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+#messages-container::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}
+
+.typing-indicator {
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+</style>
+{% endblock %}
+

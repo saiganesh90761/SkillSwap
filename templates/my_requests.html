@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}My Book Requests - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-hand-paper me-2"></i>My Book Requests
+            </h2>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+            </a>
+        </div>
+        
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" id="requestTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="made-tab" data-bs-toggle="tab" data-bs-target="#made" type="button" role="tab">
+                    <i class="fas fa-paper-plane me-1"></i>Requests I Made
+                    <span class="badge bg-primary ms-2">{{ requests_made|length }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="received-tab" data-bs-toggle="tab" data-bs-target="#received" type="button" role="tab">
+                    <i class="fas fa-inbox me-1"></i>Requests I Received
+                    <span class="badge bg-warning ms-2">{{ requests_received|length }}</span>
+                </button>
+            </li>
+        </ul>
+        
+        <!-- Tab Content -->
+        <div class="tab-content" id="requestTabsContent">
+            <!-- Requests Made -->
+            <div class="tab-pane fade show active" id="made" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0 text-primary">
+                        <i class="fas fa-paper-plane me-2"></i>My Requests
+                    </h4>
+                    <span class="badge bg-primary fs-6">{{ requests_made|length }} request{{ 's' if requests_made|length != 1 else '' }}</span>
+                </div>
+                {% if requests_made %}
+                    <div class="row">
+                        {% for request in requests_made %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        {% if request.book.image_path %}
+                                            <img src="{{ url_for('static', filename=request.book.image_path) }}" 
+                                                 class="rounded me-3" 
+                                                 style="width: 60px; height: 80px; object-fit: cover;"
+                                                 alt="{{ request.book.title }}">
+                                        {% else %}
+                                            <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                                 style="width: 60px; height: 80px;">
+                                                <i class="fas fa-book text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-1">{{ request.book.title }}</h6>
+                                            <p class="text-muted small mb-1">by {{ request.book.author }}</p>
+                                            <p class="text-muted small mb-0">Owner: {{ request.owner.name }}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <span class="badge {% if request.request_type == 'buy' %}bg-success{% else %}bg-warning{% endif %}">
+                                            {% if request.request_type == 'buy' %}
+                                                <i class="fas fa-dollar-sign me-1"></i>Buy Request
+                                                {% if request.price_offered %}
+                                                    - ${{ "%.2f"|format(request.price_offered) }}
+                                                {% endif %}
+                                            {% else %}
+                                                <i class="fas fa-exchange-alt me-1"></i>Exchange Request
+                                            {% endif %}
+                                        </span>
+                                        
+                                        <span class="badge {% if request.status == 'pending' %}bg-warning{% elif request.status == 'approved' %}bg-success{% elif request.status == 'denied' %}bg-danger{% elif request.status == 'cancelled' %}bg-secondary{% else %}bg-info{% endif %} ms-2">
+                                            {{ request.status.title() }}
+                                        </span>
+                                    </div>
+                                    
+                                    {% if request.message %}
+                                        <p class="card-text small text-muted mb-2">
+                                            <strong>Your message:</strong> {{ request.message[:100] }}{% if request.message|length > 100 %}...{% endif %}
+                                        </p>
+                                    {% endif %}
+                                    
+                                    {% if request.owner_response %}
+                                        <p class="card-text small text-info mb-2">
+                                            <strong>Owner's response:</strong> {{ request.owner_response[:100] }}{% if request.owner_response|length > 100 %}...{% endif %}
+                                        </p>
+                                    {% endif %}
+                                    
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ request.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                    </small>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    {% if request.status == 'pending' %}
+                                        <form method="POST" action="{{ url_for('cancel_request', request_id=request.id) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                    onclick="return confirm('Are you sure you want to cancel this request?')">
+                                                <i class="fas fa-times me-1"></i>Cancel
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    <a href="{{ url_for('book_details', book_id=request.book.id) }}" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye me-1"></i>View Book
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="card">
+                            <div class="card-body">
+                                <i class="fas fa-paper-plane fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">No Requests Made</h4>
+                                <p class="text-muted">You haven't made any book requests yet. Start by browsing available books!</p>
+                                <a href="{{ url_for('books') }}" class="btn btn-primary">
+                                    <i class="fas fa-search me-1"></i>Browse Books
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Requests Received -->
+            <div class="tab-pane fade" id="received" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0 text-warning">
+                        <i class="fas fa-inbox me-2"></i>Received Requests
+                    </h4>
+                    <span class="badge bg-warning text-dark fs-6">{{ requests_received|length }} request{{ 's' if requests_received|length != 1 else '' }}</span>
+                </div>
+                {% if requests_received %}
+                    <div class="row">
+                        {% for request in requests_received %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        {% if request.book.image_path %}
+                                            <img src="{{ url_for('static', filename=request.book.image_path) }}" 
+                                                 class="rounded me-3" 
+                                                 style="width: 60px; height: 80px; object-fit: cover;"
+                                                 alt="{{ request.book.title }}">
+                                        {% else %}
+                                            <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                                 style="width: 60px; height: 80px;">
+                                                <i class="fas fa-book text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-1">{{ request.book.title }}</h6>
+                                            <p class="text-muted small mb-1">by {{ request.book.author }}</p>
+                                            <p class="text-muted small mb-0">Requested by: {{ request.requester.name }}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <span class="badge {% if request.request_type == 'buy' %}bg-success{% else %}bg-warning{% endif %}">
+                                            {% if request.request_type == 'buy' %}
+                                                <i class="fas fa-dollar-sign me-1"></i>Buy Request
+                                                {% if request.price_offered %}
+                                                    - ${{ "%.2f"|format(request.price_offered) }}
+                                                {% endif %}
+                                            {% else %}
+                                                <i class="fas fa-exchange-alt me-1"></i>Exchange Request
+                                            {% endif %}
+                                        </span>
+                                        
+                                        <span class="badge {% if request.status == 'pending' %}bg-warning{% elif request.status == 'approved' %}bg-success{% elif request.status == 'denied' %}bg-danger{% elif request.status == 'cancelled' %}bg-secondary{% else %}bg-info{% endif %} ms-2">
+                                            {{ request.status.title() }}
+                                        </span>
+                                    </div>
+                                    
+                                    {% if request.message %}
+                                        <p class="card-text small text-muted mb-2">
+                                            <strong>Requester's message:</strong> {{ request.message[:100] }}{% if request.message|length > 100 %}...{% endif %}
+                                        </p>
+                                    {% endif %}
+                                    
+                                    {% if request.exchange_book %}
+                                        <p class="card-text small text-info mb-2">
+                                            <strong>Offering:</strong> {{ request.exchange_book.title }} by {{ request.exchange_book.author }}
+                                        </p>
+                                    {% endif %}
+                                    
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ request.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                    </small>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    {% if request.status == 'pending' %}
+                                        <div class="d-flex gap-2">
+                                            <form method="POST" action="{{ url_for('handle_request', request_id=request.id, action='approve') }}" class="flex-grow-1">
+                                                <div class="mb-2">
+                                                    <textarea class="form-control form-control-sm" 
+                                                              name="owner_response" 
+                                                              placeholder="Optional response message..."
+                                                              rows="2"></textarea>
+                                                </div>
+                                                <button type="submit" class="btn btn-success btn-sm w-100">
+                                                    <i class="fas fa-check me-1"></i>Approve
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ url_for('handle_request', request_id=request.id, action='deny') }}" class="flex-grow-1">
+                                                <div class="mb-2">
+                                                    <textarea class="form-control form-control-sm" 
+                                                              name="owner_response" 
+                                                              placeholder="Optional reason for denial..."
+                                                              rows="2"></textarea>
+                                                </div>
+                                                <button type="submit" class="btn btn-danger btn-sm w-100">
+                                                    <i class="fas fa-times me-1"></i>Deny
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                    <a href="{{ url_for('book_details', book_id=request.book.id) }}" class="btn btn-outline-primary btn-sm w-100 mt-2">
+                                        <i class="fas fa-eye me-1"></i>View Book
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="card">
+                            <div class="card-body">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">No Requests Received</h4>
+                                <p class="text-muted">You haven't received any book requests yet. Add more books to your listings to get requests!</p>
+                                <a href="{{ url_for('add_book') }}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-1"></i>Add Book Listing
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

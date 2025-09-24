@@ -3,49 +3,310 @@
 {% block title %}Home - Skill Swap{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-4 mb-4">Welcome to Skill Swap</h1>
-        <p class="lead mb-4">Exchange your skills and books with others in your community!</p>
-        
-        <div class="row mt-5">
-            <div class="col-md-6 mb-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">Share Your Skills</h5>
-                        <p class="card-text">Teach others what you know and learn new skills in return.</p>
-                        <a href="{{ url_for('signup') }}" class="btn btn-primary">Create Account</a>
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                {% if session.user_id %}
+                    <div class="hero-content">
+                        <div class="d-flex align-items-center mb-4">
+                            {% if session.profile_picture %}
+                                <img src="{{ url_for('static', filename=session.profile_picture) }}" 
+                                     class="rounded-circle me-3 profile-avatar" alt="Profile Picture">
+                            {% else %}
+                                <div class="rounded-circle bg-white d-flex align-items-center justify-content-center me-3 profile-avatar">
+                                    <i class="fas fa-user fa-2x text-primary"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h1 class="display-4 fw-bold mb-2 text-white">
+                                    Welcome back, <span class="text-gradient">{{ session.user_name }}</span>! 👋
+                                </h1>
+                                <p class="lead mb-0 text-white opacity-90">
+                                    Ready to continue your learning journey?
+                                </p>
+                            </div>
+                        </div>
                     </div>
+                {% else %}
+                <div class="hero-content" style="position: relative; z-index: 10;">
+                    <h1 class="display-3 fw-bold mb-4 text-white">
+                        Learn, Share, <span class="text-gradient">Grow</span>
+                    </h1>
+                    <p class="lead mb-4 text-white opacity-90">
+                        Connect with a community of learners and educators. Share your skills, exchange books, 
+                        and discover new opportunities for growth.
+                    </p>
+                </div>
+                {% endif %}
+                
+                <div class="d-flex flex-wrap gap-3">
+                    {% if session.user_id %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-modern btn-lg" style="position: relative; z-index: 10;">
+                            <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                        </a>
+                        <a href="{{ url_for('join_sessions') }}" class="btn btn-modern-outline btn-lg text-white border-white" style="position: relative; z-index: 10;">
+                            <i class="fas fa-calendar-plus me-2"></i>Join Sessions
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('signup') }}" class="btn btn-modern btn-lg" style="position: relative; z-index: 10;">
+                            <i class="fas fa-rocket me-2"></i>Get Started
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-modern-outline btn-lg text-white border-white" style="position: relative; z-index: 10;">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                    {% endif %}
                 </div>
             </div>
-            <div class="col-md-6 mb-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">Exchange Books</h5>
-                        <p class="card-text">Trade books with other members and discover new reads.</p>
-                        <a href="{{ url_for('signup') }}" class="btn btn-primary">Join Now</a>
-                    </div>
+            <div class="col-lg-4 text-center">
+                <div class="hero-illustration">
+                    {% if session.user_id %}
+                        <i class="fas fa-user-circle fa-8x text-white opacity-75 pulse"></i>
+                    {% else %}
+                        <i class="fas fa-graduation-cap fa-8x text-white opacity-75 pulse"></i>
+                    {% endif %}
                 </div>
             </div>
-        </div>
-        
-        <!-- Login Section -->
-        <div class="row mt-4">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Already have an account?</h5>
-                        <p class="card-text">Sign in to access your dashboard and start sharing!</p>
-                        <a href="{{ url_for('login') }}" class="btn btn-outline-primary">Login</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="mt-5">
-            <h3>Hello Skill Swap!</h3>
-            <p class="text-muted">Your platform for skill and book exchange is ready to go!</p>
         </div>
     </div>
 </div>
+
+<!-- Stats Section -->
+<div class="container my-5">
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card fade-in-up">
+                <div class="stats-icon bg-gradient-primary">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stats-number">{{ "{:,}".format(stats.total_users) }}</div>
+                <div class="stats-label">Active Users</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card fade-in-up">
+                <div class="stats-icon bg-gradient-success">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stats-number">{{ "{:,}".format(stats.total_books) }}</div>
+                <div class="stats-label">Books Shared</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card fade-in-up">
+                <div class="stats-icon bg-gradient-warning">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stats-number">{{ "{:,}".format(stats.total_sessions) }}</div>
+                <div class="stats-label">Sessions Hosted</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card fade-in-up">
+                <div class="stats-icon bg-gradient-danger">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="stats-number">{{ "{:,}".format(stats.total_messages) }}</div>
+                <div class="stats-label">Messages Received</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h2 class="display-5 fw-bold text-gradient">Why Choose Skill Swap?</h2>
+            <p class="lead text-muted">Discover the benefits of our learning community</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="modern-card feature-card">
+                <div class="modern-card-body text-center">
+                    <div class="feature-icon mb-4">
+                        <i class="fas fa-graduation-cap fa-3x text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Skill Sessions</h4>
+                    <p class="text-muted mb-4">
+                        Join interactive skill-sharing sessions. Learn from experts and teach others what you know.
+                    </p>
+                    <ul class="list-unstyled text-start">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Online & Offline Sessions</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Expert Instructors</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Interactive Learning</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="modern-card feature-card">
+                <div class="modern-card-body text-center">
+                    <div class="feature-icon mb-4">
+                        <i class="fas fa-book fa-3x text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Book Exchange</h4>
+                    <p class="text-muted mb-4">
+                        Trade books with community members. Buy, sell, or exchange your favorite reads.
+                    </p>
+                    <ul class="list-unstyled text-start">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Buy & Sell Books</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Book Exchange</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Community Reviews</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6">
+            <div class="modern-card feature-card">
+                <div class="modern-card-body text-center">
+                    <div class="feature-icon mb-4">
+                        <i class="fas fa-users fa-3x text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Community</h4>
+                    <p class="text-muted mb-4">
+                        Connect with like-minded learners and build lasting relationships in our community.
+                    </p>
+                    <ul class="list-unstyled text-start">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Global Community</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Networking</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Mentorship</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h2 class="display-5 fw-bold text-gradient">How It Works</h2>
+            <p class="lead text-muted">Get started in just a few simple steps</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-4 col-md-6">
+            <div class="text-center">
+                <div class="step-number bg-gradient-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                    1
+                </div>
+                <h4 class="fw-bold mb-3">Sign Up</h4>
+                <p class="text-muted">Create your free account and set up your profile with your skills and interests.</p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="text-center">
+                <div class="step-number bg-gradient-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                    2
+                </div>
+                <h4 class="fw-bold mb-3">Explore & Connect</h4>
+                <p class="text-muted">Browse sessions, find books, and connect with other learners in your area.</p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="text-center">
+                <div class="step-number bg-gradient-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                    3
+                </div>
+                <h4 class="fw-bold mb-3">Learn & Share</h4>
+                <p class="text-muted">Join sessions, exchange books, and share your knowledge with the community.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+{% if not session.user_id %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="modern-card text-center py-5">
+                <div class="modern-card-body">
+                    <h3 class="fw-bold mb-3 text-gradient">Ready to Start Learning?</h3>
+                    <p class="lead text-muted mb-4">
+                        Join our community of learners who are sharing skills and exchanging books.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-center gap-3">
+                        <a href="{{ url_for('signup') }}" class="btn btn-modern btn-lg" style="position: relative; z-index: 10;">
+                            <i class="fas fa-user-plus me-2"></i>Create Free Account
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-modern-outline btn-lg" style="position: relative; z-index: 10;">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.step-number {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.feature-card {
+    height: 100%;
+    transition: var(--transition);
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    color: white;
+    box-shadow: var(--shadow-md);
+    border: 3px solid white;
+    position: relative;
+    z-index: 1;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    border: 3px solid white;
+    box-shadow: var(--shadow-lg);
+}
+
+.hero-illustration {
+    position: relative;
+}
+
+.hero-illustration::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 3s infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+</style>
+
 {% endblock %}

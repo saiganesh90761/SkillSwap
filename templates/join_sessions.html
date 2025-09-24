@@ -18,9 +18,53 @@
                         <div class="card-body">
                             <h5 class="card-title">{{ session_obj.title }}</h5>
                             <p class="card-text">
-                                <strong>Skill:</strong> {{ session_obj.skill_name }}<br>
-                                <strong>Host:</strong> {{ session_obj.host.name }}
+                                <strong>Skill:</strong> {{ session_obj.skill_name }}
                             </p>
+                            
+                            <!-- Rating Display -->
+                            {% if session_obj.rating_stats.count > 0 %}
+                            <div class="rating-summary mb-2">
+                                <div class="d-flex align-items-center">
+                                    <div class="rating-stars me-2">
+                                        {% for i in range(1, 6) %}
+                                            <i class="fas fa-star {% if i <= session_obj.rating_stats.average %}text-warning{% else %}text-muted{% endif %}"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="fw-bold me-2">{{ session_obj.rating_stats.average }}/5</span>
+                                    <span class="text-muted small">({{ session_obj.rating_stats.count }})</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Host Information -->
+                            <div class="d-flex align-items-center mb-3">
+                                {% if session_obj.host.profile_picture %}
+                                    <img src="{{ url_for('static', filename=session_obj.host.profile_picture) }}" 
+                                         class="rounded-circle me-2" alt="Host Profile" 
+                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-2" 
+                                         style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user text-muted"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="flex-grow-1">
+                                    <p class="mb-0">
+                                        <strong>Hosted by:</strong> 
+                                        <a href="{{ url_for('view_profile', user_id=session_obj.host.id) }}" class="text-decoration-none fw-bold">
+                                            {{ session_obj.host.name }}
+                                        </a>
+                                    </p>
+                                    {% if session_obj.host.location %}
+                                        <small class="text-muted">
+                                            <i class="fas fa-map-marker-alt me-1"></i>{{ session_obj.host.location }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                                <a href="{{ url_for('view_profile', user_id=session_obj.host.id) }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-user me-1"></i>View Profile
+                                </a>
+                            </div>
                             
                             <!-- Session Details -->
                             <div class="mb-2">
@@ -54,6 +98,13 @@
                             {% endif %}
                             
                             <!-- Action Buttons -->
+                            <div class="d-flex gap-2 mb-2">
+                                <a href="{{ url_for('session_details', session_id=session_obj.id) }}" 
+                                   class="btn btn-sm btn-outline-info flex-grow-1">
+                                    <i class="fas fa-info-circle me-1"></i>View Details
+                                </a>
+                            </div>
+                            
                             <div class="btn-group w-100" role="group">
                                 {% if session.user_id %}
                                     <!-- Check if user is registered for this session -->
@@ -101,4 +152,11 @@
         </div>
     </div>
 </div>
+
+<style>
+.rating-stars .fa-star {
+    font-size: 0.9rem;
+}
+</style>
+
 {% endblock %}

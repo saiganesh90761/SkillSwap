@@ -93,10 +93,16 @@
                                         </small>
                                     </td>
                                     <td>
-                                        <button class="btn btn-sm btn-outline-info" 
-                                                onclick="showParticipantDetails('{{ registration.user.name }}', '{{ registration.user.email }}', '{{ registration.registration_date.strftime('%B %d, %Y at %I:%M %p') }}')">
-                                            👁️ View Details
-                                        </button>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-info" 
+                                                    onclick="showParticipantDetails('{{ registration.user.name }}', '{{ registration.user.email }}', '{{ registration.registration_date.strftime('%B %d, %Y at %I:%M %p') }}')">
+                                                👁️ View Details
+                                            </button>
+                                            <a href="{{ url_for('view_profile', user_id=registration.user.id) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                👤 Profile
+                                            </a>
+                                        </div>
                                     </td>
                                 </tr>
                                 {% endfor %}

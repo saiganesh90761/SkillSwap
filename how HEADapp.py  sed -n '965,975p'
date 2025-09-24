@@ -1,0 +1,290 @@
+warning: in the working copy of 'app.py', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/app.py b/app.py[m
+[1mindex 1a54ecd..3e8f0a3 100644[m
+[1m--- a/app.py[m
+[1m+++ b/app.py[m
+[36m@@ -1,5 +1,6 @@[m
+[31m-from flask import Flask, render_template, request, redirect, url_for, session, flash[m
+[32m+[m[32mfrom flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify[m
+ from flask_sqlalchemy import SQLAlchemy[m
+[32m+[m[32mfrom flask_socketio import SocketIO, emit, join_room, leave_room[m
+ from werkzeug.security import generate_password_hash, check_password_hash[m
+ from werkzeug.utils import secure_filename[m
+ from datetime import datetime[m
+[36m@@ -16,20 +17,17 @@[m [mMYSQL_CONFIG = {[m
+     'database': 'skillswap'[m
+ }[m
+ [m
+[31m-# Configure Flask with MySQL using PyMySQL[m
+ app.config['SQLALCHEMY_DATABASE_URI'] = f"mysql+pymysql://{MYSQL_CONFIG['user']}:{MYSQL_CONFIG['password']}@{MYSQL_CONFIG['host']}/{MYSQL_CONFIG['database']}"[m
+ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False[m
+ app.config['SECRET_KEY'] = 'your-secret-key-change-this-in-production'[m
+ [m
+[31m-# File upload configuration[m
+ app.config['UPLOAD_FOLDER'] = 'static/uploads/book_covers'[m
+[31m-app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size[m
+[32m+[m[32mapp.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024[m[41m  [m
+ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}[m
+ [m
+[31m-# Initialize SQLAlchemy[m
+ db = SQLAlchemy(app)[m
+[32m+[m[32msocketio = SocketIO(app, cors_allowed_origins="*")[m
+ [m
+[31m-# Helper functions for file upload[m
+ def allowed_file(filename):[m
+     return '.' in filename and \[m
+            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS[m
+[36m@@ -37,29 +35,56 @@[m [mdef allowed_file(filename):[m
+ def save_uploaded_file(file):[m
+     """Save uploaded file and return the relative path"""[m
+     if file and allowed_file(file.filename):[m
+[31m-        # Generate unique filename[m
+         filename = secure_filename(file.filename)[m
+         unique_filename = f"{uuid.uuid4()}_{filename}"[m
+         [m
+[31m-        # Ensure upload directory exists[m
+         os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)[m
+         [m
+[31m-        # Save file[m
+         file_path = os.path.join(app.config['UPLOAD_FOLDER'], unique_filename)[m
+         file.save(file_path)[m
+         [m
+[31m-        # Return relative path for database storage[m
+         return f"uploads/book_covers/{unique_filename}"[m
+     return None[m
+ [m
+[31m-# User Model[m
+[32m+[m[32mdef save_profile_picture(file):[m
+[32m+[m[32m    """Save profile picture and return the relative path"""[m
+[32m+[m[32m    if file and allowed_file(file.filename):[m
+[32m+[m[32m        filename = secure_filename(file.filename)[m
+[32m+[m[32m        unique_filename = f"profile_{uuid.uuid4()}_{filename}"[m
+[32m+[m[41m        [m
+[32m+[m[32m        # Create profile pictures directory[m
+[32m+[m[32m        profile_folder = os.path.join('static', 'uploads', 'profile_pictures')[m
+[32m+[m[32m        os.makedirs(profile_folder, exist_ok=True)[m
+[32m+[m[41m        [m
+[32m+[m[32m        file_path = os.path.join(profile_folder, unique_filename)[m
+[32m+[m[32m        file.save(file_path)[m
+[32m+[m[41m        [m
+[32m+[m[32m        return f"uploads/profile_pictures/{unique_filename}"[m
+[32m+[m[32m    return None[m
+[32m+[m
+ class User(db.Model):[m
+     id = db.Column(db.Integer, primary_key=True)[m
+     name = db.Column(db.String(100), nullable=False)[m
+     email = db.Column(db.String(120), unique=True, nullable=False)[m
+     password = db.Column(db.String(255), nullable=False)[m
+[32m+[m[32m    is_admin = db.Column(db.Boolean, default=False)[m
+[32m+[m[32m    is_active = db.Column(db.Boolean, default=True)[m
+[32m+[m[32m    created_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Profile fields[m
+[32m+[m[32m    profile_picture = db.Column(db.String(500), nullable=True)[m
+[32m+[m[32m    education_level = db.Column(db.String(100), nullable=True)[m
+[32m+[m[32m    user_skills = db.Column(db.Text, nullable=True)  # JSON string of skills[m
+[32m+[m[32m    bio = db.Column(db.Text, nullable=True)[m
+[32m+[m[32m    location = db.Column(db.String(200), nullable=True)[m
+[32m+[m[32m    phone = db.Column(db.String(20), nullable=True)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Social media links[m
+[32m+[m[32m    linkedin_url = db.Column(db.String(500), nullable=True)[m
+[32m+[m[32m    twitter_url = db.Column(db.String(500), nullable=True)[m
+[32m+[m[32m    github_url = db.Column(db.String(500), nullable=True)[m
+[32m+[m[32m    website_url = db.Column(db.String(500), nullable=True)[m
+     [m
+[31m-    # Relationships[m
+     books = db.relationship('Book', backref='owner', lazy=True)[m
+     skills = db.relationship('Skill', backref='user', lazy=True)[m
+     sent_messages = db.relationship('Message', foreign_keys='Message.sender_id', backref='sender', lazy=True)[m
+[36m@@ -68,7 +93,7 @@[m [mclass User(db.Model):[m
+     def __repr__(self):[m
+         return f'<User {self.name}>'[m
+ [m
+[31m-# Book Model[m
+[32m+[m
+ class Book(db.Model):[m
+     id = db.Column(db.Integer, primary_key=True)[m
+     title = db.Column(db.String(200), nullable=False)[m
+[36m@@ -113,6 +138,7 @@[m [mclass Session(db.Model):[m
+     venue_details = db.Column(db.Text, nullable=True)[m
+     max_participants = db.Column(db.Integer, nullable=True)[m
+     current_participants = db.Column(db.Integer, default=0)[m
+[32m+[m[32m    created_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+     [m
+     # Relationships[m
+     host = db.relationship('User', backref='hosted_sessions')[m
+[36m@@ -148,13 +174,314 @@[m [mclass SessionRegistration(db.Model):[m
+     def __repr__(self):[m
+         return f'<SessionRegistration {self.id}>'[m
+ [m
+[32m+[m[32m# Maintenance Mode Model[m
+[32m+[m[32mclass MaintenanceMode(db.Model):[m
+[32m+[m[32m    id = db.Column(db.Integer, primary_key=True)[m
+[32m+[m[32m    is_enabled = db.Column(db.Boolean, default=False)[m
+[32m+[m[32m    title = db.Column(db.String(200), default='Site Under Maintenance')[m
+[32m+[m[32m    message = db.Column(db.Text, default='We are currently performing maintenance. Please check back later.')[m
+[32m+[m[32m    estimated_duration = db.Column(db.String(100), default='A few hours')[m
+[32m+[m[32m    contact_email = db.Column(db.String(100), default='admin@skillswap.com')[m
+[32m+[m[32m    created_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[32m    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)[m
+[32m+[m
+[32m+[m[32m    def __repr__(self):[m
+[32m+[m[32m        return f'<MaintenanceMode {self.id}>'[m
+[32m+[m
+[32m+[m[32m# Chat Models[m
+[32m+[m[32mclass ChatRoom(db.Model):[m
+[32m+[m[32m    id = db.Column(db.Integer, primary_key=True)[m
+[32m+[m[32m    room_name = db.Column(db.String(100), nullable=False, unique=True)[m
+[32m+[m[32m    room_type = db.Column(db.String(20), nullable=False)  # 'book' or 'session'[m
+[32m+[m[32m    related_id = db.Column(db.Integer, nullable=False)  # book_id or session_id[m
+[32m+[m[32m    created_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[32m    last_message_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Relationships[m
+[32m+[m[32m    messages = db.relationship('ChatMessage', backref='room', lazy=True, cascade='all, delete-orphan')[m
+[32m+[m[32m    participants = db.relationship('ChatParticipant', backref='room', lazy=True, cascade='all, delete-orphan')[m
+[32m+[m
+[32m+[m[32m    def __repr__(self):[m
+[32m+[m[32m        return f'<ChatRoom {self.room_name}>'[m
+[32m+[m
+[32m+[m[32mclass ChatParticipant(db.Model):[m
+[32m+[m[32m    id = db.Column(db.Integer, primary_key=True)[m
+[32m+[m[32m    room_id = db.Column(db.Integer, db.ForeignKey('chat_room.id'), nullable=False)[m
+[32m+[m[32m    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)[m
+[32m+[m[32m    joined_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[32m    last_seen = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Unique constraint to prevent duplicate participants[m
+[32m+[m[32m    __table_args__ = (db.UniqueConstraint('room_id', 'user_id', name='unique_room_participant'),)[m
+[32m+[m
+[32m+[m[32m    def __repr__(self):[m
+[32m+[m[32m        return f'<ChatParticipant {self.user_id} in {self.room_id}>'[m
+[32m+[m
+[32m+[m[32mclass ChatMessage(db.Model):[m
+[32m+[m[32m    id = db.Column(db.Integer, primary_key=True)[m
+[32m+[m[32m    room_id = db.Column(db.Integer, db.ForeignKey('chat_room.id'), nullable=False)[m
+[32m+[m[32m    sender_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)[m
+[32m+[m[32m    message = db.Column(db.Text, nullable=False)[m
+[32m+[m[32m    message_type = db.Column(db.String(20), default='text')  # 'text', 'image', 'file'[m
+[32m+[m[32m    created_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[32m    is_read = db.Column(db.Boolean, default=False)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Relationships[m
+[32m+[m[32m    sender = db.relationship('User', backref='chat_messages')[m
+[32m+[m
+[32m+[m[32m    def __repr__(self):[m
+[32m+[m[32m        return f'<ChatMessage {self.id}>'[m
+[32m+[m
+[32m+[m[32m# Book Request Model[m
+[32m+[m[32mclass BookRequest(db.Model):[m
+[32m+[m[32m    id = db.Column(db.Integer, primary_key=True)[m
+[32m+[m[32m    book_id = db.Column(db.Integer, db.ForeignKey('book.id'), nullable=False)[m
+[32m+[m[32m    requester_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)[m
+[32m+[m[32m    owner_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)[m
+[32m+[m[32m    request_type = db.Column(db.String(20), nullable=False)  # 'buy' or 'exchange'[m
+[32m+[m[32m    status = db.Column(db.String(20), default='pending')  # 'pending', 'approved', 'denied', 'completed', 'cancelled'[m
+[32m+[m[32m    message = db.Column(db.Text, nullable=True)  # Optional message from requester[m
+[32m+[m[32m    price_offered = db.Column(db.Float, nullable=True)  # For buy requests[m
+[32m+[m[32m    exchange_book_id = db.Column(db.Integer, db.ForeignKey('book.id'), nullable=True)  # For exchange requests[m
+[32m+[m[32m    created_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[32m    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)[m
+[32m+[m[32m    owner_response = db.Column(db.Text, nullable=True)  # Owner's response message[m
+[32m+[m[32m    response_at = db.Column(db.DateTime, nullable=True)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Relationships[m
+[32m+[m[32m    book = db.relationship('Book', foreign_keys=[book_id], backref='requests')[m
+[32m+[m[32m    requester = db.relationship('User', foreign_keys=[requester_id], backref='book_requests_made')[m
+[32m+[m[32m    owner = db.relationship('User', foreign_keys=[owner_id], backref='book_requests_received')[m
+[32m+[m[32m    exchange_book = db.relationship('Book', foreign_keys=[exchange_book_id], backref='exchange_requests')[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Unique constraint to prevent duplicate requests[m
+[32m+[m[32m    __table_args__ = (db.UniqueConstraint('book_id', 'requester_id', name='unique_book_request'),)[m
+[32m+[m
+[32m+[m[32m    def __repr__(self):[m
+[32m+[m[32m        return f'<BookRequest {self.id}>'[m
+[32m+[m
+[32m+[m[32m# Book Review Model[m
+[32m+[m[32mclass BookReview(db.Model):[m
+[32m+[m[32m    id = db.Column(db.Integer, primary_key=True)[m
+[32m+[m[32m    book_id = db.Column(db.Integer, db.ForeignKey('book.id'), nullable=False)[m
+[32m+[m[32m    reviewer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)[m
+[32m+[m[32m    rating = db.Column(db.Integer, nullable=False)  # 1-5 stars[m
+[32m+[m[32m    review_text = db.Column(db.Text, nullable=True)[m
+[32m+[m[32m    created_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[32m    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Relationships[m
+[32m+[m[32m    book = db.relationship('Book', backref='reviews')[m
+[32m+[m[32m    reviewer = db.relationship('User', backref='book_reviews')[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Unique constraint to prevent duplicate reviews[m
+[32m+[m[32m    __table_args__ = (db.UniqueConstraint('book_id', 'reviewer_id', name='unique_book_review'),)[m
+[32m+[m[41m    [m
+[32m+[m[32m    def __repr__(self):[m
+[32m+[m[32m        return f'<BookReview {self.id}>'[m
+[32m+[m
+[32m+[m[32m# Session Review Model[m
+[32m+[m[32mclass SessionReview(db.Model):[m
+[32m+[m[32m    id = db.Column(db.Integer, primary_key=True)[m
+[32m+[m[32m    session_id = db.Column(db.Integer, db.ForeignKey('session.id'), nullable=False)[m
+[32m+[m[32m    reviewer_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)[m
+[32m+[m[32m    rating = db.Column(db.Integer, nullable=False)  # 1-5 stars[m
+[32m+[m[32m    review_text = db.Column(db.Text, nullable=True)[m
+[32m+[m[32m    created_at = db.Column(db.DateTime, default=datetime.utcnow)[m
+[32m+[m[32m    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Relationships[m
+[32m+[m[32m    session = db.relationship('Session', backref='reviews')[m
+[32m+[m[32m    reviewer = db.relationship('User', backref='session_reviews')[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Unique constraint to prevent duplicate reviews[m
+[32m+[m[32m    __table_args__ = (db.UniqueConstraint('session_id', 'reviewer_id', name='unique_session_review'),)[m
+[32m+[m[41m    [m
+[32m+[m[32m    def __repr__(self):[m
+[32m+[m[32m        return f'<SessionReview {self.id}>'[m
+[32m+[m
+ # Helper function to check if user is logged in[m
+ def is_logged_in():[m
+     return 'user_id' in session[m
+ [m
+[32m+[m[32mdef is_admin():[m
+[32m+[m[32m    return is_logged_in() and session.get('is_admin', False)[m
+[32m+[m
+[32m+[m[32mdef require_login(f):[m
+[32m+[m[32m    """Decorator to require user login"""[m
+[32m+[m[32m    from functools import wraps[m
+[32m+[m[32m    @wraps(f)[m
+[32m+[m[32m    def decorated_function(*args, **kwargs):[m
+[32m+[m[32m        if not is_logged_in():[m
+[32m+[m[32m            flash('Please login to access this page.', 'error')[m
+[32m+[m[32m            return redirect(url_for('login'))[m
+[32m+[m[32m        return f(*args, **kwargs)[m
+[32m+[m[32m    return decorated_function[m
+[32m+[m
+[32m+[m[32mdef require_admin(f):[m
+[32m+[m[32m    """Decorator to require admin access"""[m
+[32m+[m[32m    from functools import wraps[m
+[32m+[m[32m    @wraps(f)[m
+[32m+[m[32m    def decorated_function(*args, **kwargs):[m
+[32m+[m[32m        if not is_admin():[m
+[32m+[m[32m            flash('Admin access required.', 'error')[m
+[32m+[m[32m            return redirect(url_for('home'))[m
+[32m+[m[32m        return f(*args, **kwargs)[m
+[32m+[m[32m    return decorated_function[m
+[32m+[m
+[32m+[m[32mdef get_average_rating(reviews):[m
+[32m+[m[32m    """Calculate average rating from a list of reviews"""[m
+[32m+[m[32m    if not reviews:[m
+[32m+[m[32m        return 0[m
+[32m+[m[32m    return sum(review.rating for review in reviews) / len(reviews)[m
+[32m+[m
+[32m+[m[32mdef get_rating_stats(reviews):[m
+[32m+[m[32m    """Get rating statistics (count, average, distribution)"""[m
+[32m+[m[32m    if not reviews:[m
+[32m+[m[32m        return {'count': 0, 'average': 0, 'distribution': {}}[m
+[32m+[m[41m    [m
+[32m+[m[32m    ratings = [review.rating for review in reviews][m
+[32m+[m[32m    count = len(ratings)[m
+[32m+[m[32m    average = sum(ratings) / count[m
+[32m+

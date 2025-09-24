@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ maintenance.title }} - Skill Swap</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .maintenance-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 3rem;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+        
+        .maintenance-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .maintenance-title {
+            color: #2d3748;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .maintenance-message {
+            color: #718096;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+        
+        .maintenance-details {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .detail-value {
+            color: #718096;
+        }
+        
+        .contact-info {
+            background: #e6fffa;
+            border: 1px solid #81e6d9;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .contact-info i {
+            color: #38b2ac;
+            margin-right: 0.5rem;
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .btn-outline-light {
+            border: 2px solid #ff6b6b;
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            animation: pulse-glow 2s infinite;
+        }
+        
+        .btn-outline-light:hover {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+            animation: none;
+        }
+        
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .auto-refresh {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="maintenance-container">
+        <div class="maintenance-icon">
+            <i class="fas fa-tools"></i>
+        </div>
+        
+        <h1 class="maintenance-title">{{ maintenance.title }}</h1>
+        
+        <p class="maintenance-message">{{ maintenance.message }}</p>
+        
+        <div class="maintenance-details">
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-clock me-2"></i>Estimated Duration:
+                </span>
+                <span class="detail-value">{{ maintenance.estimated_duration }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <i class="fas fa-calendar me-2"></i>Started:
+                </span>
+                <span class="detail-value">{{ maintenance.updated_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+            </div>
+        </div>
+        
+        <div class="contact-info">
+            <i class="fas fa-envelope"></i>
+            <strong>Need immediate assistance?</strong><br>
+            Contact us at <a href="mailto:{{ maintenance.contact_email }}" class="text-decoration-none">{{ maintenance.contact_email }}</a>
+        </div>
+        
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+            <button class="btn refresh-btn" onclick="refreshPage()">
+                <span id="refresh-icon" class="fas fa-sync-alt me-2"></span>
+                <span id="refresh-text">Check Again</span>
+            </button>
+            
+            <button class="btn btn-outline-light" onclick="showAdminLogin()">
+                <i class="fas fa-user-shield me-2"></i>
+                <strong>Admin Login</strong>
+            </button>
+        </div>
+        
+        <div class="auto-refresh">
+            <i class="fas fa-info-circle me-1"></i>
+            This page will automatically refresh every 30 seconds
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal fade" id="adminLoginModal" tabindex="-1" aria-labelledby="adminLoginModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="adminLoginModalLabel">
+                        <i class="fas fa-user-shield me-2"></i>Admin Login
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="adminLoginForm">
+                        <div class="mb-3">
+                            <label for="adminEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="adminEmail" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="adminPassword" name="password" required>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Admin Access:</strong> Only administrators can disable maintenance mode.
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="performAdminLogin()">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Control Panel Modal -->
+    <div class="modal fade" id="adminControlModal" tabindex="-1" aria-labelledby="adminControlModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="adminControlModalLabel">
+                        <i class="fas fa-tools me-2"></i>Maintenance Control Panel
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Current Status</h6>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Maintenance Mode is Active</strong>
+                            </div>
+                            <p class="text-muted">Users are currently seeing the maintenance page instead of the normal site.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Quick Actions</h6>
+                            <button class="btn btn-success w-100 mb-2" onclick="disableMaintenanceMode()">
+                                <i class="fas fa-power-off me-2"></i>Disable Maintenance Mode
+                            </button>
+                            <button class="btn btn-outline-primary w-100" onclick="goToAdminPanel()">
+                                <i class="fas fa-cog me-2"></i>Go to Admin Panel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let refreshInterval;
+        let refreshCount = 0;
+        
+        function refreshPage() {
+            const refreshIcon = document.getElementById('refresh-icon');
+            const refreshText = document.getElementById('refresh-text');
+            
+            // Show loading state
+            refreshIcon.className = 'spinner';
+            refreshText.textContent = 'Checking...';
+            
+            // Disable button
+            document.querySelector('.refresh-btn').disabled = true;
+            
+            // Refresh the page
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        }
+        
+        function startAutoRefresh() {
+            refreshInterval = setInterval(() => {
+                refreshCount++;
+                if (refreshCount >= 6) { // 30 seconds (6 * 5 seconds)
+                    window.location.reload();
+                }
+            }, 5000);
+        }
+        
+        // Start auto-refresh when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            startAutoRefresh();
+        });
+        
+        // Clean up interval when page unloads
+        window.addEventListener('beforeunload', function() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        });
+        
+        // Admin Login Functions
+        function showAdminLogin() {
+            const modal = new bootstrap.Modal(document.getElementById('adminLoginModal'));
+            modal.show();
+        }
+        
+        function performAdminLogin() {
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (!email || !password) {
+                alert('Please enter both email and password.');
+                return;
+            }
+            
+            // Show loading state
+            const loginBtn = document.querySelector('#adminLoginModal .btn-primary');
+            const originalText = loginBtn.innerHTML;
+            loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Logging in...';
+            loginBtn.disabled = true;
+            
+            // Perform login using maintenance-login route
+            fetch('/maintenance-login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.is_admin) {
+                        // Close login modal and show control panel
+                        bootstrap.Modal.getInstance(document.getElementById('adminLoginModal')).hide();
+                        showAdminControlPanel();
+                    } else {
+                        alert('Login successful, but you need admin privileges to control maintenance mode.');
+                    }
+                } else {
+                    alert(data.message || 'Invalid email or password. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Login error:', error);
+                alert('Login failed. Please try again.');
+            })
+            .finally(() => {
+                // Reset button state
+                loginBtn.innerHTML = originalText;
+                loginBtn.disabled = false;
+            });
+        }
+        
+        function showAdminControlPanel() {
+            const modal = new bootstrap.Modal(document.getElementById('adminControlModal'));
+            modal.show();
+        }
+        
+        function disableMaintenanceMode() {
+            if (confirm('Are you sure you want to disable maintenance mode? This will make the site accessible to all users.')) {
+                fetch('/admin/maintenance/toggle', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Maintenance mode disabled successfully! Redirecting to the site...');
+                        window.location.href = '/';
+                    } else {
+                        alert('Failed to disable maintenance mode: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error disabling maintenance mode:', error);
+                    alert('Failed to disable maintenance mode. Please try again.');
+                });
+            }
+        }
+        
+        function goToAdminPanel() {
+            window.location.href = '/admin';
+        }
+        
+        // Allow Enter key to submit login form
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('adminEmail').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performAdminLogin();
+                }
+            });
+            
+            document.getElementById('adminPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performAdminLogin();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

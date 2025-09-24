@@ -3,80 +3,353 @@
 {% block title %}Dashboard - Skill Swap{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-lg-8 mx-auto">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h3 class="mb-0">Welcome to your Dashboard, {{ user_name }}!</h3>
+<!-- Welcome Header -->
+<div class="hero-section mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="hero-content">
+                    <h1 class="display-4 fw-bold mb-3 text-white">
+                        Welcome back, <span class="text-gradient">{{ user_name }}</span>! 👋
+                    </h1>
+                    <p class="lead mb-4 text-white opacity-90">
+                        Ready to continue your learning journey? Check out your books, join sessions, 
+                        and discover new opportunities.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{{ url_for('create_session') }}" class="btn btn-modern btn-lg">
+                            <i class="fas fa-plus me-2"></i>Create Session
+                        </a>
+                        <a href="{{ url_for('add_book') }}" class="btn btn-modern-outline btn-lg text-white border-white">
+                            <i class="fas fa-book me-2"></i>Add Book
+                        </a>
+                        {% if session.is_admin %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-modern-warning btn-lg">
+                                <i class="fas fa-shield-alt me-2"></i>Admin Panel
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <!-- My Books Section -->
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">📚 My Books ({{ user_books|length }})</h5>
-                                <a href="{{ url_for('add_book') }}" class="btn btn-sm btn-primary">Add Book</a>
-                            </div>
-                            <div class="card-body">
-                                {% if user_books %}
-                                    <div class="row">
-                                        {% for book in user_books %}
-                                        <div class="col-md-6 mb-3">
-                                            <div class="card border-primary">
-                                                <div class="card-body">
-                                                    <h6 class="card-title">{{ book.title }}</h6>
-                                                    {% if book.description %}
-                                                        <p class="card-text small">{{ book.description[:100] }}{% if book.description|length > 100 %}...{% endif %}</p>
-                                                    {% else %}
-                                                        <p class="card-text small text-muted">No description</p>
-                                                    {% endif %}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        {% endfor %}
-                                    </div>
-                                {% else %}
-                                    <p class="text-muted mb-0">You haven't added any books yet.</p>
+            <div class="col-lg-4 text-center">
+                <div class="hero-illustration">
+                    <i class="fas fa-user-circle fa-8x text-white opacity-75 pulse"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="container mb-5">
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card fade-in-up">
+                <div class="stats-icon bg-gradient-primary">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stats-number">{{ user_books|length }}</div>
+                <div class="stats-label">My Books</div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card fade-in-up">
+                <div class="stats-icon bg-gradient-warning">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <div class="stats-number">0</div>
+                <div class="stats-label">My Sessions</div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card fade-in-up">
+                <div class="stats-icon bg-gradient-success">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stats-number">0</div>
+                <div class="stats-label">Joined Sessions</div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="stats-card fade-in-up">
+                <div class="stats-icon bg-gradient-danger">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="stats-number">0</div>
+                <div class="stats-label">Messages</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="modern-card">
+                <div class="modern-card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0 text-white">
+                                <i class="fas fa-user me-2"></i>My Profile
+                            </h4>
+                            <small class="text-white opacity-75">Manage your personal information</small>
+                        </div>
+                        <a href="{{ url_for('edit_profile') }}" class="btn btn-light">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </a>
+                    </div>
+                </div>
+                <div class="modern-card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3 text-center">
+                            {% if user.profile_picture %}
+                                <img src="{{ url_for('static', filename=user.profile_picture) }}" 
+                                     class="profile-avatar" alt="Profile Picture">
+                            {% else %}
+                                <div class="profile-avatar bg-light d-flex align-items-center justify-content-center mx-auto">
+                                    <i class="fas fa-user fa-3x text-primary"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-9">
+                            <h5 class="fw-bold mb-2 text-gradient">{{ user.name }}</h5>
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-envelope me-2"></i>{{ user.email }}
+                            </p>
+                            {% if user.bio %}
+                                <p class="mb-2">{{ user.bio }}</p>
+                            {% endif %}
+                            <div class="row">
+                                {% if user.location %}
+                                <div class="col-md-6">
+                                    <p class="text-muted small mb-2">
+                                        <i class="fas fa-map-marker-alt me-1 text-primary"></i>{{ user.location }}
+                                    </p>
+                                </div>
+                                {% endif %}
+                                {% if user.education_level %}
+                                <div class="col-md-6">
+                                    <p class="text-muted small mb-2">
+                                        <i class="fas fa-graduation-cap me-1 text-primary"></i>{{ user.education_level }}
+                                    </p>
+                                </div>
                                 {% endif %}
                             </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Browse Section -->
-                <div class="row">
-                    <div class="col-md-6 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body text-center">
-                                <h5 class="card-title">📅 Join Sessions</h5>
-                                <p class="card-text">Join upcoming skill sessions and register for them.</p>
-                                <a href="{{ url_for('join_sessions') }}" class="btn btn-outline-warning">Browse Sessions</a>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <a href="{{ url_for('profile') }}" class="btn btn-modern-outline btn-sm">
+                                    <i class="fas fa-eye me-1"></i>View Profile
+                                </a>
+                                <a href="{{ url_for('edit_profile') }}" class="btn btn-modern btn-sm">
+                                    <i class="fas fa-edit me-1"></i>Edit Profile
+                                </a>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-6 mb-4">
-                        <div class="card h-100">
-                            <div class="card-body text-center">
-                                <h5 class="card-title">📚 Browse Books</h5>
-                                <p class="card-text">Discover books shared by other members.</p>
-                                <a href="{{ url_for('books') }}" class="btn btn-outline-primary">View All Books</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="mt-4 text-center">
-                    <h5>🎉 Welcome to your Dashboard!</h5>
-                    <p class="text-muted">You are now logged in to Skill Swap. Start creating sessions and sharing books!</p>
-                    <div class="btn-group" role="group">
-                        <a href="{{ url_for('create_session') }}" class="btn btn-success">Create Session</a>
-                        <a href="{{ url_for('add_book') }}" class="btn btn-info">Add Book</a>
-                        <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">Back to Home</a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<!-- My Books Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="modern-card">
+                <div class="modern-card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0 text-white">
+                                <i class="fas fa-book me-2"></i>My Books
+                            </h4>
+                            <small class="text-white opacity-75">{{ user_books|length }} books listed</small>
+                        </div>
+                        <a href="{{ url_for('add_book') }}" class="btn btn-light">
+                            <i class="fas fa-plus me-2"></i>Add New Book
+                        </a>
+                    </div>
+                </div>
+                <div class="modern-card-body">
+                    {% if user_books %}
+                        <div class="row g-4">
+                            {% for book in user_books %}
+                            <div class="col-lg-4 col-md-6">
+                                <div class="book-card">
+                                    {% if book.image_path %}
+                                        <img src="{{ url_for('static', filename=book.image_path) }}" 
+                                             class="book-cover" alt="{{ book.title }}">
+                                    {% else %}
+                                        <div class="book-cover d-flex align-items-center justify-content-center">
+                                            <i class="fas fa-book fa-3x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="book-info">
+                                        <h6 class="book-title">{{ book.title }}</h6>
+                                        <p class="book-author">by {{ book.author }}</p>
+                                        
+                                        {% if book.listing_type == 'sell' %}
+                                            <div class="book-price">₹{{ "%.2f"|format(book.price) }}</div>
+                                            <span class="badge bg-success mb-3">For Sale</span>
+                                        {% else %}
+                                            <span class="badge bg-warning mb-3">For Exchange</span>
+                                        {% endif %}
+                                        
+                                        {% if book.description %}
+                                            <p class="text-muted small">{{ book.description[:80] }}{% if book.description|length > 80 %}...{% endif %}</p>
+                                        {% endif %}
+                                        
+                                        <a href="{{ url_for('book_details', book_id=book.id) }}" 
+                                           class="btn btn-modern-outline w-100">
+                                            <i class="fas fa-eye me-1"></i>View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-book fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">No books yet</h5>
+                            <p class="text-muted">Start by adding your first book to the community!</p>
+                            <a href="{{ url_for('add_book') }}" class="btn btn-modern">
+                                <i class="fas fa-plus me-2"></i>Add Your First Book
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h4 class="fw-bold mb-4 text-gradient">
+                <i class="fas fa-bolt me-2"></i>Quick Actions
+            </h4>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="modern-card feature-card text-center">
+                <div class="modern-card-body">
+                    <div class="feature-icon mb-4">
+                        <i class="fas fa-calendar-plus fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Join Sessions</h5>
+                    <p class="text-muted mb-4">Discover and join skill-sharing sessions from the community.</p>
+                    <a href="{{ url_for('join_sessions') }}" class="btn btn-modern w-100">
+                        <i class="fas fa-search me-2"></i>Browse Sessions
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="modern-card feature-card text-center">
+                <div class="modern-card-body">
+                    <div class="feature-icon mb-4">
+                        <i class="fas fa-book-open fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Browse Books</h5>
+                    <p class="text-muted mb-4">Explore books available for purchase or exchange.</p>
+                    <a href="{{ url_for('books') }}" class="btn btn-modern w-100">
+                        <i class="fas fa-search me-2"></i>View All Books
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="modern-card feature-card text-center">
+                <div class="modern-card-body">
+                    <div class="feature-icon mb-4">
+                        <i class="fas fa-plus-circle fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Create Session</h5>
+                    <p class="text-muted mb-4">Share your skills by creating a new learning session.</p>
+                    <a href="{{ url_for('create_session') }}" class="btn btn-modern w-100">
+                        <i class="fas fa-plus me-2"></i>Create Session
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="modern-card feature-card text-center">
+                <div class="modern-card-body">
+                    <div class="feature-icon mb-4">
+                        <i class="fas fa-list fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">My Sessions</h5>
+                    <p class="text-muted mb-4">Manage your created sessions and registrations.</p>
+                    <a href="{{ url_for('my_sessions') }}" class="btn btn-modern w-100">
+                        <i class="fas fa-cog me-2"></i>Manage Sessions
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+.feature-card {
+    height: 100%;
+    transition: var(--transition);
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    color: white;
+    box-shadow: var(--shadow-md);
+    border: 3px solid white;
+    position: relative;
+    z-index: 1;
+}
+
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    border: 4px solid var(--primary-color);
+    box-shadow: var(--shadow-lg);
+}
+
+.hero-illustration {
+    position: relative;
+}
+
+.hero-illustration::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 3s infinite;
+}
+</style>
+
 {% endblock %}

@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us - Skill Swap{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="hero-content">
+                    <h1 class="display-3 fw-bold mb-4 text-white">
+                        Contact <span class="text-gradient">Us</span>
+                    </h1>
+                    <p class="lead mb-4 text-white opacity-90">
+                        We'd love to hear from you. Get in touch with our team!
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="hero-illustration">
+                    <i class="fas fa-envelope fa-8x text-white opacity-75 pulse"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-5">
+        <!-- Contact Information -->
+        <div class="col-lg-4">
+            <div class="modern-card h-100">
+                <div class="modern-card-header">
+                    <h3 class="mb-0 text-white">
+                        <i class="fas fa-phone me-2"></i>Get in Touch
+                    </h3>
+                </div>
+                <div class="modern-card-body">
+                    <!-- Contact Person -->
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="contact-icon me-3">
+                                <i class="fas fa-user fa-2x text-primary"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1 text-gradient">B. Sai Ganesh</h5>
+                                <p class="text-muted mb-0">Project Lead & Backend Developer</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="contact-icon me-3">
+                                <i class="fas fa-envelope fa-2x text-success"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Email</h6>
+                                <a href="mailto:saiganesh9076@gmail.com" class="text-decoration-none text-primary">
+                                    saiganesh9076@gmail.com
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Response Time -->
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="contact-icon me-3">
+                                <i class="fas fa-clock fa-2x text-warning"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Response Time</h6>
+                                <p class="text-muted mb-0">Within 24 hours</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Office Hours -->
+                    <div class="contact-item mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="contact-icon me-3">
+                                <i class="fas fa-building fa-2x text-info"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Office Hours</h6>
+                                <p class="text-muted mb-0">Monday - Friday: 9:00 AM - 6:00 PM</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Media -->
+                    <div class="contact-item">
+                        <h6 class="fw-bold mb-3">Follow Us</h6>
+                        <div class="d-flex gap-3">
+                            <a href="#" class="btn btn-modern-outline btn-sm">
+                                <i class="fab fa-linkedin me-1"></i>LinkedIn
+                            </a>
+                            <a href="#" class="btn btn-modern-outline btn-sm">
+                                <i class="fab fa-twitter me-1"></i>Twitter
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="col-lg-8">
+            <div class="modern-card">
+                <div class="modern-card-header">
+                    <h3 class="mb-0 text-white">
+                        <i class="fas fa-paper-plane me-2"></i>Send us a Message
+                    </h3>
+                </div>
+                <div class="modern-card-body">
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="modern-form-label">
+                                    <i class="fas fa-user me-2"></i>Full Name
+                                </label>
+                                <input type="text" class="modern-form-control" id="name" name="name" 
+                                       placeholder="Enter your full name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="modern-form-label">
+                                    <i class="fas fa-envelope me-2"></i>Email Address
+                                </label>
+                                <input type="email" class="modern-form-control" id="email" name="email" 
+                                       placeholder="Enter your email" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="subject" class="modern-form-label">
+                                    <i class="fas fa-tag me-2"></i>Subject
+                                </label>
+                                <input type="text" class="modern-form-control" id="subject" name="subject" 
+                                       placeholder="What's this about?" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="message" class="modern-form-label">
+                                    <i class="fas fa-comment me-2"></i>Message
+                                </label>
+                                <textarea class="modern-form-control" id="message" name="message" rows="6" 
+                                          placeholder="Tell us how we can help you..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter">
+                                    <label class="form-check-label modern-form-label" for="newsletter">
+                                        Subscribe to our newsletter for updates and tips
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-modern btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FAQ Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h2 class="display-5 fw-bold text-gradient">Frequently Asked Questions</h2>
+            <p class="lead text-muted">Quick answers to common questions</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="modern-card">
+                <div class="modern-card-body">
+                    <h5 class="fw-bold mb-3 text-gradient">
+                        <i class="fas fa-question-circle me-2"></i>How do I get started?
+                    </h5>
+                    <p class="text-muted">
+                        Simply sign up for a free account, complete your profile, and start browsing sessions or books. 
+                        You can also create your own sessions to share your skills!
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="modern-card">
+                <div class="modern-card-body">
+                    <h5 class="fw-bold mb-3 text-gradient">
+                        <i class="fas fa-shield-alt me-2"></i>Is my data secure?
+                    </h5>
+                    <p class="text-muted">
+                        Yes! We take data security seriously. All your personal information is encrypted and 
+                        we follow industry best practices to protect your privacy.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="modern-card">
+                <div class="modern-card-body">
+                    <h5 class="fw-bold mb-3 text-gradient">
+                        <i class="fas fa-dollar-sign me-2"></i>Is Skill Swap free to use?
+                    </h5>
+                    <p class="text-muted">
+                        Yes! Skill Swap is completely free to use. You can join sessions, exchange books, 
+                        and connect with the community at no cost.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="modern-card">
+                <div class="modern-card-body">
+                    <h5 class="fw-bold mb-3 text-gradient">
+                        <i class="fas fa-headset me-2"></i>How can I get support?
+                    </h5>
+                    <p class="text-muted">
+                        You can reach out to us through this contact form, email us directly, or check our 
+                        help center for detailed guides and tutorials.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="modern-card text-center py-5">
+                <div class="modern-card-body">
+                    <h3 class="fw-bold mb-3 text-gradient">Still Have Questions?</h3>
+                    <p class="lead text-muted mb-4">
+                        Don't hesitate to reach out! We're here to help you succeed in your learning journey.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-center gap-3">
+                        <a href="mailto:saiganesh9076@gmail.com" class="btn btn-modern btn-lg">
+                            <i class="fas fa-envelope me-2"></i>Email Us
+                        </a>
+                        <a href="{{ url_for('about_us') }}" class="btn btn-modern-outline btn-lg">
+                            <i class="fas fa-info-circle me-2"></i>Learn More
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.contact-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--secondary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.contact-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.contact-item:last-child {
+    border-bottom: none;
+}
+
+.modern-form-control {
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 0.875rem 1rem;
+    font-size: 1rem;
+    transition: var(--transition);
+    background: white;
+}
+
+.modern-form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    outline: none;
+}
+
+.modern-form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.form-check-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25);
+}
+
+.hero-illustration {
+    position: relative;
+}
+
+.hero-illustration::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 3s infinite;
+}
+</style>
+
+{% endblock %}

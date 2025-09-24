@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Review Session - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star me-2"></i>
+                        {% if existing_review %}Edit Review{% else %}Write a Review{% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Session Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <h5 class="card-title">{{ session.title }}</h5>
+                            <p class="text-muted">
+                                <i class="fas fa-user me-1"></i>Host: <a href="{{ url_for('profile', user_id=session.host_id) }}">{{ session.host.name }}</a>
+                            </p>
+                            <p class="text-muted">
+                                <i class="fas fa-tag me-1"></i>Skill: {{ session.skill_name }}
+                            </p>
+                            <p class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>Date: {{ session.session_date.strftime('%B %d, %Y') }}
+                            </p>
+                            <p class="text-muted">
+                                <i class="fas fa-clock me-1"></i>Time: {{ session.session_time }}
+                            </p>
+                            <p class="text-muted">
+                                <i class="fas fa-map-marker-alt me-1"></i>Type: {{ session.session_type.title() }}
+                            </p>
+                            {% if session.description %}
+                                <p class="text-muted">{{ session.description[:200] }}{% if session.description|length > 200 %}...{% endif %}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <div class="bg-primary text-white rounded p-3">
+                                    <i class="fas fa-users fa-2x mb-2"></i>
+                                    <h6 class="mb-0">{{ session.current_participants }}</h6>
+                                    <small>Participants</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Review Form -->
+                    <form method="POST">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Rating *</label>
+                            <div class="rating-input">
+                                <div class="star-rating">
+                                    {% for i in range(1, 6) %}
+                                        <input type="radio" 
+                                               id="star{{ i }}" 
+                                               name="rating" 
+                                               value="{{ i }}"
+                                               {% if existing_review and existing_review.rating == i %}checked{% endif %}
+                                               required>
+                                        <label for="star{{ i }}" class="star">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                                <div class="rating-text mt-2">
+                                    <span id="rating-text">Select a rating</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="review_text" class="form-label fw-bold">Review (Optional)</label>
+                            <textarea class="form-control" 
+                                      id="review_text" 
+                                      name="review_text" 
+                                      rows="5" 
+                                      placeholder="Share your thoughts about this session...">{{ existing_review.review_text if existing_review else '' }}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('session_details', session_id=session.id) }}" 
+                               class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Session
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-star me-1"></i>
+                                {% if existing_review %}Update Review{% else %}Submit Review{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 5px;
+}
+
+.star-rating input[type="radio"] {
+    display: none;
+}
+
+.star-rating label {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.star-rating input[type="radio"]:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #ffc107;
+}
+
+.rating-text {
+    font-style: italic;
+    color: #666;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ratingInputs = document.querySelectorAll('input[name="rating"]');
+    const ratingText = document.getElementById('rating-text');
+    
+    const ratingTexts = {
+        1: 'Poor',
+        2: 'Fair', 
+        3: 'Good',
+        4: 'Very Good',
+        5: 'Excellent'
+    };
+    
+    ratingInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            ratingText.textContent = ratingTexts[this.value];
+        });
+    });
+    
+    // Set initial text if review exists
+    const checkedInput = document.querySelector('input[name="rating"]:checked');
+    if (checkedInput) {
+        ratingText.textContent = ratingTexts[checkedInput.value];
+    }
+});
+</script>
+{% endblock %}
+
+
+
+
+
+

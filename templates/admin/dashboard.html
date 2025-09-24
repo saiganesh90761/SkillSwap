@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Skill Swap{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-shield-alt me-2"></i>Admin Dashboard
+            </h2>
+            <div>
+                <span class="badge bg-danger">
+                    <i class="fas fa-crown me-1"></i>Admin Panel
+                </span>
+            </div>
+        </div>
+        
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="fw-bold text-primary">{{ total_users }}</h3>
+                    <p class="text-muted mb-0">Total Users</p>
+                    <small class="text-success">+{{ new_users_today }} today</small>
+                </div>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <h3 class="fw-bold text-success">{{ active_users }}</h3>
+                    <p class="text-muted mb-0">Active Users</p>
+                    <small class="text-info">{{ ((active_users/total_users)*100)|round(1) if total_users > 0 else 0 }}% active</small>
+                </div>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3 class="fw-bold text-info">{{ total_books }}</h3>
+                    <p class="text-muted mb-0">Total Books</p>
+                    <small class="text-warning">{{ available_books }} available</small>
+                </div>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <h3 class="fw-bold text-warning">{{ total_sessions }}</h3>
+                    <p class="text-muted mb-0">Total Sessions</p>
+                    <small class="text-primary">{{ upcoming_sessions }} upcoming</small>
+                </div>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <h3 class="fw-bold text-success">{{ total_exchanges }}</h3>
+                    <p class="text-muted mb-0">Book Exchanges</p>
+                    <small class="text-info">{{ pending_exchanges }} pending</small>
+                </div>
+            </div>
+            
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-flag"></i>
+                    </div>
+                    <h3 class="fw-bold text-danger">{{ flagged_content }}</h3>
+                    <p class="text-muted mb-0">Flagged Items</p>
+                    <small class="text-warning">Needs review</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bolt me-2"></i>Quick Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                                <a href="{{ url_for('admin_users') }}" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-users me-2"></i>Manage Users
+                                </a>
+                            </div>
+                            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                                <a href="{{ url_for('admin_books') }}" class="btn btn-outline-info w-100">
+                                    <i class="fas fa-book me-2"></i>Manage Books
+                                </a>
+                            </div>
+                            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                                <a href="{{ url_for('admin_sessions') }}" class="btn btn-outline-warning w-100">
+                                    <i class="fas fa-calendar me-2"></i>Manage Sessions
+                                </a>
+                            </div>
+                            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                                <a href="{{ url_for('admin_settings') }}" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-cog me-2"></i>Settings
+                                </a>
+                            </div>
+                            <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                                <a href="{{ url_for('switch_view', view='user') }}" class="btn btn-outline-dark w-100">
+                                    <i class="fas fa-user me-2"></i>User View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Recent Books</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_books %}
+                            {% for book in recent_books %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ book.title }}</strong><br>
+                                    <small class="text-muted">by {{ book.author }} - {{ book.owner.name }}</small>
+                                </div>
+                                <div>
+                                    {% if book.is_available %}
+                                        <span class="badge bg-success">Available</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Unavailable</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No recent books.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Recent Sessions</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_sessions %}
+                            {% for session in recent_sessions %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ session.title }}</strong><br>
+                                    <small class="text-muted">by {{ session.host.name }} - {{ session.session_date }}</small>
+                                </div>
+                                <div>
+                                    <span class="badge bg-primary">{{ session.session_type.title() }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No recent sessions.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

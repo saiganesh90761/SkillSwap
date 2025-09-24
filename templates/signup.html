@@ -4,39 +4,101 @@
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="text-center">Create Account</h3>
+    <div class="col-md-6 col-lg-5">
+        <div class="modern-card">
+            <div class="modern-card-header text-center">
+                <h3 class="mb-0 text-white">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </h3>
+                <p class="text-white opacity-75 mb-0">Join our learning community</p>
             </div>
-            <div class="card-body">
+            <div class="modern-card-body">
                 <form method="POST">
-                    <div class="mb-3">
-                        <label for="name" class="form-label">Full Name</label>
-                        <input type="text" class="form-control" id="name" name="name" required>
+                    <div class="mb-4">
+                        <label for="name" class="modern-form-label">
+                            <i class="fas fa-user me-2"></i>Full Name
+                        </label>
+                        <input type="text" class="modern-form-control" id="name" name="name" 
+                               placeholder="Enter your full name" required>
                     </div>
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email Address</label>
-                        <input type="email" class="form-control" id="email" name="email" required>
+                    <div class="mb-4">
+                        <label for="email" class="modern-form-label">
+                            <i class="fas fa-envelope me-2"></i>Email Address
+                        </label>
+                        <input type="email" class="modern-form-control" id="email" name="email" 
+                               placeholder="Enter your email" required>
                     </div>
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password" name="password" required minlength="6">
-                        <div class="form-text">Password must be at least 6 characters long.</div>
+                    <div class="mb-4">
+                        <label for="password" class="modern-form-label">
+                            <i class="fas fa-lock me-2"></i>Password
+                        </label>
+                        <input type="password" class="modern-form-control" id="password" name="password" 
+                               placeholder="Create a password" required minlength="6">
+                        <div class="form-text text-muted">
+                            <i class="fas fa-info-circle me-1"></i>Password must be at least 6 characters long.
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="confirm_password" class="form-label">Confirm Password</label>
-                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                    <div class="mb-4">
+                        <label for="confirm_password" class="modern-form-label">
+                            <i class="fas fa-lock me-2"></i>Confirm Password
+                        </label>
+                        <input type="password" class="modern-form-control" id="confirm_password" name="confirm_password" 
+                               placeholder="Confirm your password" required>
                     </div>
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary">Sign Up</button>
+                    <div class="d-grid mb-4">
+                        <button type="submit" class="btn btn-modern btn-lg">
+                            <i class="fas fa-rocket me-2"></i>Create Account
+                        </button>
                     </div>
                 </form>
-                <div class="text-center mt-3">
-                    <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+                <div class="text-center">
+                    <p class="text-muted">Already have an account? 
+                        <a href="{{ url_for('login') }}" class="text-primary fw-bold">Sign in here</a>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+.modern-card {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.modern-form-control {
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 0.875rem 1rem;
+    font-size: 1rem;
+    transition: var(--transition);
+    background: white;
+}
+
+.modern-form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    outline: none;
+}
+
+.modern-form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.form-check-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25);
+}
+
+.form-text {
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+}
+</style>
 {% endblock %}

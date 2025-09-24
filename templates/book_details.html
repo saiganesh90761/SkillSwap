@@ -27,6 +27,21 @@
                             <p class="card-text"><strong>Release Year:</strong> {{ book.release_year }}</p>
                         {% endif %}
                         
+                        <!-- Rating Display -->
+                        {% if rating_stats.count > 0 %}
+                        <div class="rating-summary mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="rating-stars me-2">
+                                    {% for i in range(1, 6) %}
+                                        <i class="fas fa-star {% if i <= rating_stats.average %}text-warning{% else %}text-muted{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                                <span class="fw-bold me-2">{{ rating_stats.average }}/5</span>
+                                <span class="text-muted">({{ rating_stats.count }} review{{ 's' if rating_stats.count != 1 else '' }})</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
                         <!-- Listing Type and Price/Exchange Info -->
                         <div class="mb-3">
                             {% if book.listing_type == 'sell' %}
@@ -52,27 +67,95 @@
                         {% endif %}
                         
                         <div class="mb-3">
-                            <h5>Owner Information</h5>
-                            <p class="card-text"><strong>Listed by:</strong> {{ book.owner.name }}</p>
-                            <p class="card-text"><strong>Listed on:</strong> {{ book.created_at.strftime('%B %d, %Y') }}</p>
+                            <h5>Seller Information</h5>
+                            <div class="card border-light">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        {% if book.owner.profile_picture %}
+                                            <img src="{{ url_for('static', filename=book.owner.profile_picture) }}" 
+                                                 class="rounded-circle me-3" alt="Profile Picture" 
+                                                 style="width: 60px; height: 60px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3" 
+                                                 style="width: 60px; height: 60px;">
+                                                <i class="fas fa-user text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                <a href="{{ url_for('view_profile', user_id=book.owner.id) }}" class="text-decoration-none fw-bold">
+                                                    {{ book.owner.name }}
+                                                </a>
+                                            </h6>
+                                            <p class="text-muted small mb-0">
+                                                <i class="fas fa-calendar me-1"></i>Listed on {{ book.created_at.strftime('%B %d, %Y') }}
+                                            </p>
+                                            {% if book.owner.location %}
+                                                <p class="text-muted small mb-0">
+                                                    <i class="fas fa-map-marker-alt me-1"></i>{{ book.owner.location }}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('view_profile', user_id=book.owner.id) }}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-user me-1"></i>View Full Profile
+                                        </a>
+                                        {% if book.owner.user_skills %}
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-tools me-1"></i>Has Skills
+                                            </span>
+                                        {% endif %}
+                                        {% if book.owner.hosted_sessions %}
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-calendar me-1"></i>Hosts Sessions
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         
                         <!-- Action Buttons -->
                         <div class="d-grid gap-2 d-md-flex">
                             {% if session.user_id and book.owner_id != session.user_id %}
-                                {% if book.listing_type == 'sell' %}
-                                    <button class="btn btn-success" onclick="contactSeller()">
-                                        💰 Contact to Buy
-                                    </button>
-                                {% else %}
-                                    <button class="btn btn-warning" onclick="contactForExchange()">
-                                        🔄 Contact for Exchange
-                                    </button>
+                                <!-- Request Book Button -->
+                                <a href="{{ url_for('request_book', book_id=book.id) }}" class="btn btn-primary">
+                                    <i class="fas fa-hand-paper me-1"></i>
+                                    {% if book.listing_type == 'sell' %}
+                                        Request to Buy
+                                    {% else %}
+                                        Request Exchange
+                                    {% endif %}
+                                </a>
+                                
+                                <!-- Chat Button -->
+                                <a href="{{ url_for('contact_seller', book_id=book.id) }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-comments me-1"></i>Chat with Owner
+                                </a>
+                                
+                                <!-- Profile Button -->
+                                <a href="{{ url_for('view_profile', user_id=book.owner.id) }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-user me-1"></i>View Profile
+                                </a>
+                                
+                                <!-- Review Button -->
+                                {% if can_review %}
+                                    {% if user_review %}
+                                        <a href="{{ url_for('book_review', book_id=book.id) }}" class="btn btn-outline-warning">
+                                            <i class="fas fa-star me-1"></i>Edit Review
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('book_review', book_id=book.id) }}" class="btn btn-outline-warning">
+                                            <i class="fas fa-star me-1"></i>Write Review
+                                        </a>
+                                    {% endif %}
                                 {% endif %}
                             {% elif session.user_id and book.owner_id == session.user_id %}
                                 <span class="badge bg-info">This is your listing</span>
                             {% else %}
-                                <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Contact Owner</a>
+                                <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Request Book</a>
                             {% endif %}
                         </div>
                     </div>
@@ -80,6 +163,49 @@
             </div>
         </div>
         
+        <!-- Reviews Section -->
+        {% if reviews %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-star me-2"></i>Reviews ({{ rating_stats.count }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for review in reviews %}
+                <div class="review-item border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h6 class="mb-1">{{ review.reviewer.name }}</h6>
+                            <div class="rating-stars">
+                                {% for i in range(1, 6) %}
+                                    <i class="fas fa-star {% if i <= review.rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                {% endfor %}
+                                <span class="ms-2 fw-bold">{{ review.rating }}/5</span>
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {{ review.created_at.strftime('%B %d, %Y') }}
+                        </small>
+                    </div>
+                    
+                    {% if review.review_text %}
+                        <p class="text-muted mb-0">{{ review.review_text }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="card mt-4">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No Reviews Yet</h5>
+                <p class="text-muted">Be the first to review this book!</p>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="mt-4 d-flex justify-content-between">
             <a href="{{ url_for('books') }}" class="btn btn-outline-secondary">← Back to Books</a>
             {% if session.user_id and book.owner_id == session.user_id %}
@@ -89,13 +215,14 @@
     </div>
 </div>
 
-<script>
-function contactSeller() {
-    alert('Contact functionality will be implemented soon! For now, you can reach out to the book owner through the platform.');
+<style>
+.rating-stars .fa-star {
+    font-size: 1rem;
 }
 
-function contactForExchange() {
-    alert('Contact functionality will be implemented soon! For now, you can reach out to the book owner through the platform.');
+.review-item:last-child {
+    border-bottom: none !important;
 }
-</script>
+</style>
+
 {% endblock %}
